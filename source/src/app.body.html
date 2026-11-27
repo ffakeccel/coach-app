@@ -1,0 +1,143 @@
+<div id="app">
+  <main>
+    <section class="view active" id="chatView">
+      <header>
+        <button class="hcoach tap" id="hCoach" aria-label="Coach info">
+          <div class="av" id="hAv"></div>
+          <div style="min-width:0"><div class="nm"><span id="hName">Coach</span><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div><div class="sub" id="hSub"><span class="dot"></span><span id="hSubT">online</span></div></div>
+        </button>
+        <button class="iconbtn tap" id="newChatBtn" aria-label="New chat"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+      </header>
+      <div id="msgs"></div>
+      <div class="composer">
+        <textarea id="input" rows="1" placeholder="Message your coach…" enterkeyhint="send" autocomplete="off"></textarea>
+        <button class="send tap" id="sendBtn" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      </div>
+    </section>
+    <section class="view" id="coachView">
+      <header class="cyc-head"><h1 class="cyc-title">Choose Your Coach</h1></header>
+      <div class="cyc-scroll">
+        <div class="cyc-feat" id="cycFeat">
+          <div class="cyc-big" id="cycBig"></div>
+          <div class="cyc-side">
+            <div class="cyc-bubble" id="cycQuote"></div>
+            <p class="cyc-bio" id="cycBio"></p>
+          </div>
+        </div>
+        <div class="cyc-grid" id="cgrid"></div>
+      </div>
+      <div class="cyc-bar">
+        <button class="btn green tap" type="button" id="cycChoose">Choose Coach</button>
+        <div class="fine">Unofficial fan-made parody personas, not affiliated with the real creators.<br>All answers are AI-generated harm-reduction info, not medical advice.</div>
+      </div>
+    </section>
+    <section class="view" id="histView">
+      <header style="padding-left:4px;padding-right:4px"><h1 class="ptitle">Chats</h1><button class="iconbtn tap" id="newChatBtn2" aria-label="New chat"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></header>
+      <div class="hint" id="histHint">Swipe a chat left to delete it</div>
+      <div id="histList"></div>
+    </section>
+    <section class="view" id="setView">
+      <header style="padding-left:4px;padding-right:4px"><h1 class="ptitle">Settings</h1></header>
+      <div class="card"><button class="lrow tap" id="setCoach"><div class="av" id="setAv"></div><div class="g"><b id="setCoachName">Coach</b><span>Default coach for new chats</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+      <div class="card stack">
+        <h3>🔑 Gemini API key</h3>
+        <p class="h">Stored only on this phone. It's sent nowhere except Google.</p>
+        <div class="row"><input class="field" id="keyField" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…"><button class="btn small tap" id="keyEye" style="width:56px">👁</button></div>
+        <button class="btn green tap" id="keySave">Save & test</button>
+        <div class="note" id="keyStatus"></div>
+        <button class="btn red tap" id="keyDel">Remove key</button>
+      </div>
+      <div class="card stack">
+        <h3>⚡ Model</h3>
+        <p class="h">"Auto" uses the free model that answered fastest last time and switches instantly when Google is busy.</p>
+        <select class="field" id="modelSel"></select>
+        <div class="note" id="modelNote"></div>
+      </div>
+      <div class="card stack">
+        <h3>💾 Backup</h3>
+        <p class="h">Save all chats and your coach's notes to one file, or restore them. Your API key is not included.</p>
+        <button class="btn green tap" id="exportBtn">Export backup</button>
+        <button class="btn tap" id="importBtn">Import backup</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+      <div class="card stack" id="installCard">
+        <h3>📲 Install as app</h3>
+        <p class="h">Put Coach on your home screen so it opens full-screen like a real app.</p>
+        <button class="btn tap" id="installShow">Show me how</button>
+      </div>
+      <div class="card"><p class="note" style="margin:0">⚕️ Coach is an AI, not a doctor. Everything here is harm-reduction info. Get regular bloodwork and keep a physician in the loop.<br><br>🎭 Coach personas other than "Coach" are unofficial fan-made parodies, not affiliated with the real creators.</p></div>
+      <details class="adv" id="advBox">
+        <summary>Advanced</summary>
+        <div class="card stack">
+          <h3>Coach's notes</h3>
+          <p class="h">What your coaches remember about you. Yellow ones are treated as critical.</p>
+          <div id="memList"></div>
+          <button class="btn red tap" id="memClear">Delete all notes</button>
+        </div>
+        <div class="card stack">
+          <h3>Reset everything</h3>
+          <button class="btn red tap" id="wipeBtn">Delete chats + notes</button>
+        </div>
+        <div class="note" style="text-align:center;padding:4px 0 20px" id="verNote"></div>
+      </details>
+    </section>
+  </main>
+  <nav>
+    <button data-tab="chatView" class="on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>Chat</button>
+    <button data-tab="coachView"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8" r="4"/><path d="M1.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5z"/><circle cx="17.5" cy="7.5" r="3" opacity=".6"/><path d="M17.8 12.6c2.9.3 4.9 2.4 4.9 5.9h-4.4c0-2.3-.8-4.3-2.3-5.6.6-.2 1.2-.3 1.8-.3z" opacity=".6"/></svg>Coaches</button>
+    <button data-tab="histView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Chats</button>
+    <button data-tab="setView"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.9c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z"/></svg>Settings</button>
+  </nav>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div class="sh-top"><div class="av" id="shAv"></div><div><div class="n" id="shName"></div><div class="hh" id="shHandle"></div><div class="tags" id="shTags"></div></div></div>
+  <div class="sh-bio" id="shBio"></div>
+  <div class="quote" id="shQuote"></div>
+  <button class="btn green tap" id="shGo">Chat</button>
+  <button class="btn ghost tap" id="shClose">Not now</button>
+</div>
+
+<!-- First launch: key -->
+<div class="overlay" id="onboard"><div class="in">
+  <div class="bigicon"><svg viewBox="0 0 24 24" fill="#fff"><rect x="3" y="7" width="3" height="10" rx="1.2"/><rect x="7" y="5" width="3" height="14" rx="1.2"/><rect x="14" y="5" width="3" height="14" rx="1.2"/><rect x="18" y="7" width="3" height="10" rx="1.2"/><rect x="9" y="10.8" width="6" height="2.4" rx="1"/></svg></div>
+  <h2 class="ovh">Welcome to Coach</h2>
+  <p class="ovp">Steroids, peptides, PCT, bloodwork. Honest answers, no judgment. Add your free Gemini key to start.</p>
+  <ol class="steps">
+    <li><span class="num">1</span><span>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--green-l)">aistudio.google.com/apikey</a></span></li>
+    <li><span class="num">2</span><span>Tap <b>Create API key</b> and copy it</span></li>
+    <li><span class="num">3</span><span>Paste it below</span></li>
+  </ol>
+  <div class="stack" style="margin-top:6px">
+    <input class="field" id="obKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste key (AIza…)">
+    <button class="btn green tap" id="obSave">Continue</button>
+    <div class="note" id="obStatus" style="text-align:center"></div>
+  </div>
+  <div class="grow1"></div>
+  <p class="note" style="text-align:center;margin-top:20px">Your key stays on this phone. Coach is not a doctor.</p>
+</div></div>
+
+<!-- Install guide -->
+<div class="overlay" id="install"><div class="in">
+  <div class="bigicon" id="insIcon"></div>
+  <h2 class="ovh">Install Coach</h2>
+  <p class="ovp" id="insLead">Add it to your home screen. It opens full-screen, works offline and feels like a real app.</p>
+  <ol class="steps" id="insSteps"></ol>
+  <button class="btn green tap" id="insBtn" style="display:none">Install app</button>
+  <div class="grow1"></div>
+  <button class="btn ghost tap" id="insSkip">Continue in browser</button>
+</div><div class="arrow" id="insArrow">⬇️</div></div>
+
+<!-- Desktop gate -->
+<div id="desk"><div class="box">
+  <div class="bigicon" style="width:76px;height:76px;border-radius:22px;margin:0 auto 6px"><svg viewBox="0 0 24 24" fill="#fff" style="width:44px;height:44px"><rect x="3" y="7" width="3" height="10" rx="1.2"/><rect x="7" y="5" width="3" height="14" rx="1.2"/><rect x="14" y="5" width="3" height="14" rx="1.2"/><rect x="18" y="7" width="3" height="10" rx="1.2"/><rect x="9" y="10.8" width="6" height="2.4" rx="1"/></svg></div>
+  <h1>Open on your phone</h1>
+  <p>Coach is a mobile app. Scan with your iPhone or Android camera, then add it to your home screen.</p>
+  <div class="qr" id="qr"></div>
+  <div class="url" id="deskUrl"></div>
+  <div class="phones"><span class="pill">📱 iPhone</span><span class="pill">🤖 Android</span></div>
+  <a class="skip" id="deskSkip">Preview on this computer</a>
+</div></div>
+<div class="toast" id="toast"></div>

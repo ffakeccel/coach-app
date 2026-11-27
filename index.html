@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en" data-sw="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Coach</title>
+<meta name="theme-color" content="#312e2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coach">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --bg:#312e2b; --card:#262421; --card2:#3c3936; --line:#45423e; --shadow:#1b1a18;
+  --green:#81b64c; --green-d:#5d8a2f; --green-l:#95c95f;
+  --text:#ffffff; --muted:#a7a6a2; --dim:#7c7a76;
+  --red:#e2574c; --red-d:#a83a31; --yellow:#f6c344;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --r:18px; --vh:100%;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font-family:ui-rounded,-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Nunito","Segoe UI",Roboto,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{position:fixed;inset:0;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:default;padding:0}
+input,textarea,select{font:inherit;font-size:16px;color:var(--text)}
+img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
+#app{position:fixed;left:0;right:0;top:0;height:var(--vh);display:flex;flex-direction:column;max-width:720px;margin:0 auto}
+/* press feel */
+.tap{transition:transform .12s cubic-bezier(.2,.8,.2,1),box-shadow .12s,filter .12s}
+.tap:active,.tap.pressed{transform:translateY(3px) scale(.985)}
+/* header */
+header{padding:calc(var(--sat) + 10px) 14px 10px;display:flex;align-items:center;gap:12px;min-height:64px}
+.hcoach{display:flex;align-items:center;gap:11px;min-width:0;flex:1;text-align:left}
+.av{border-radius:14px;overflow:hidden;flex:none;background:var(--card2);box-shadow:0 3px 0 var(--shadow);position:relative}
+.av img,.av svg,.pic img,.pic svg{width:100%;height:100%;display:block;object-fit:cover}
+.hcoach .av{width:44px;height:44px;border-radius:13px}
+.hcoach .nm{font-size:19px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.hcoach .nm svg{width:14px;height:14px;opacity:.6;flex:none}
+.hcoach .sub{font-size:12.5px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:5px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
+.sub.typing .dot{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.iconbtn{width:46px;height:46px;border-radius:14px;background:var(--card);display:grid;place-items:center;box-shadow:0 4px 0 var(--shadow);flex:none}
+.iconbtn:active{box-shadow:0 1px 0 var(--shadow)}
+.iconbtn svg{width:22px;height:22px}
+.ptitle{font-size:30px;font-weight:900;letter-spacing:-.5px;margin:0;flex:1}
+main{flex:1;min-height:0;position:relative;overflow:hidden}
+.view{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;padding:4px 16px 24px;display:none}
+.view.active{display:block;animation:vin .22s cubic-bezier(.2,.8,.2,1)}
+.view.active.slide{animation:vslide .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes vslide{from{opacity:.4;transform:translateX(40px)}to{opacity:1;transform:none}}
+#chatView{flex-direction:column;padding:0}
+#chatView.active{display:flex}
+#msgs{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;padding:6px 14px 12px}
+.msg{display:flex;margin:10px 0;gap:8px;align-items:flex-end;animation:pop .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.msg.user{justify-content:flex-end}
+.msg .av{width:30px;height:30px;border-radius:10px;box-shadow:0 2px 0 var(--shadow)}
+.bubble{max-width:86%;padding:12px 15px;border-radius:20px;font-size:16px;line-height:1.5;word-wrap:break-word;overflow-wrap:anywhere;transition:transform .15s}
+.bubble.held{transform:scale(.97)}
+.user .bubble{background:var(--green);color:#fff;border-bottom-right-radius:6px;box-shadow:0 3px 0 var(--green-d);white-space:pre-wrap;font-weight:650}
+.bot .bubble{background:var(--card);border-bottom-left-radius:6px;box-shadow:0 3px 0 var(--shadow);max-width:calc(100% - 40px)}
+.bot .bubble.err{background:#3a2422;box-shadow:0 3px 0 #251615}
+.bubble p{margin:.45em 0}.bubble p:first-child{margin-top:0}.bubble p:last-child{margin-bottom:0}
+.bubble h1,.bubble h2,.bubble h3,.bubble h4{margin:.8em 0 .35em;line-height:1.25;font-weight:850}
+.bubble h1{font-size:20px}.bubble h2{font-size:18.5px}.bubble h3,.bubble h4{font-size:17px;color:var(--green-l)}
+.bubble ul,.bubble ol{margin:.4em 0;padding-left:1.3em}.bubble li{margin:.2em 0}
+.bubble code{background:var(--shadow);padding:2px 6px;border-radius:6px;font-size:14px;font-family:ui-monospace,Menlo,monospace}
+.bubble pre{background:var(--shadow);padding:10px 12px;border-radius:12px;overflow-x:auto}
+.bubble pre code{background:none;padding:0}
+.bubble blockquote{margin:.5em 0;padding:6px 12px;border-left:4px solid var(--yellow);background:#2f2b22;border-radius:8px}
+.bubble a{color:var(--green-l)}
+.bubble strong{color:#fff;font-weight:850}
+.bubble hr{border:0;border-top:1px solid var(--line);margin:.8em 0}
+.tbl{overflow-x:auto;margin:.5em 0}
+.bubble table{border-collapse:collapse;font-size:14.5px;min-width:100%}
+.bubble th,.bubble td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.bubble th{background:var(--card2)}
+.typing{display:inline-flex;gap:5px;padding:4px 0}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--muted);animation:b 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+.status{font-size:12px;color:var(--dim);margin-top:6px;font-weight:650}
+/* hero */
+.hero{padding:14px 4px 4px;text-align:center}
+.hero .av{width:112px;height:112px;margin:8px auto 14px;border-radius:30px;box-shadow:0 6px 0 var(--shadow)}
+.hero h2{font-size:25px;font-weight:900;margin:0 0 4px;letter-spacing:-.4px}
+.hero .hd{color:var(--muted);font-weight:800;font-size:13px;margin-bottom:12px}
+.hero .say{background:var(--card);display:inline-block;padding:11px 16px;border-radius:18px;font-size:15.5px;line-height:1.4;font-weight:650;max-width:330px;box-shadow:0 3px 0 var(--shadow);position:relative}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 8px}
+.chip{background:var(--card);border-radius:var(--r);padding:15px 14px;text-align:left;box-shadow:0 4px 0 var(--shadow);min-height:86px;display:flex;flex-direction:column;gap:6px}
+.chip:active{box-shadow:0 1px 0 var(--shadow)}
+.chip .em{font-size:24px}.chip b{font-size:15px;font-weight:850;line-height:1.25}
+/* composer */
+.composer{padding:8px 12px 10px;display:flex;gap:10px;align-items:flex-end}
+.composer textarea{flex:1;resize:none;background:var(--card);border:2px solid var(--line);border-radius:24px;padding:12px 16px;max-height:140px;min-height:50px;line-height:1.35;outline:none;-webkit-appearance:none}
+.composer textarea:focus{border-color:var(--green)}
+.send{width:50px;height:50px;border-radius:50%;background:var(--green);box-shadow:0 4px 0 var(--green-d);display:grid;place-items:center;flex:none}
+.send:active{box-shadow:0 1px 0 var(--green-d)}
+.send:disabled{opacity:.45}
+.send svg{width:24px;height:24px}
+/* tab bar */
+nav{display:flex;background:var(--card);border-top:1px solid var(--shadow);padding:6px 6px calc(var(--sab) + 6px);flex:none}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 4px;color:var(--dim);font-size:11px;font-weight:850;border-radius:12px;transition:color .15s,transform .12s}
+nav button:active{transform:scale(.9)}
+nav button svg{width:26px;height:26px}
+nav button.on{color:var(--green)}
+body.kb nav{display:none}
+/* coach grid leftovers used in the sheet / tags */
+.lead{color:var(--muted);font-size:15px;font-weight:650;margin:0 4px 16px;line-height:1.4}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tagc{font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:.3px;padding:4px 7px;border-radius:7px;background:var(--card2);color:#d6d5d1}
+.fine{font-size:12px;color:var(--dim);text-align:center;line-height:1.45;padding:18px 10px 6px;font-weight:650}
+/* Choose Your Coach picker */
+#coachView{padding:0;background:#2c2b29}
+#coachView.active{display:flex;flex-direction:column}
+.cyc-head{justify-content:center;padding:calc(var(--sat) + 6px) 16px 2px;min-height:0}
+.cyc-title{margin:0;font-size:22px;font-weight:900;letter-spacing:-.3px;text-align:center}
+.cyc-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 16px 8px;overscroll-behavior:none}
+.cyc-feat{display:flex;gap:4px 10px;align-items:center;padding:2px 0 8px}
+.cyc-big{width:32%;max-width:118px;aspect-ratio:1;flex:none;overflow:hidden;background:transparent}
+.cyc-big.is-photo{border-radius:16px}
+.cyc-big img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}
+.cyc-side{flex:1;min-width:0;padding-top:4px}
+.cyc-bubble{background:#fff;color:#262421;font-size:13.5px;font-weight:700;line-height:1.3;padding:9px 12px;border-radius:15px;position:relative;box-shadow:0 1px 0 #0002}
+.cyc-bubble:before{content:"";position:absolute;left:-8px;top:22px;border-style:solid;border-width:8px 9px 8px 0;border-color:transparent #fff transparent transparent}
+.cyc-bio{margin:7px 0 0;font-size:11.5px;line-height:1.34;color:#bdbbb6;font-weight:650;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cyc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 8px}
+.cyc-tile{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;text-align:center;width:100%}
+.cyc-tile .pic{width:100%;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#21201e;border:3px solid transparent;position:relative}
+.cyc-tile .pic img{width:100%;height:100%;object-fit:cover;object-position:center 18%;display:block}
+.cyc-tile .n{font-weight:800;font-size:11.5px;letter-spacing:-.15px;color:#c8c6c2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.2}
+.cyc-tile.sel .pic{border-color:var(--green)}
+.cyc-tile.sel .n{color:var(--green)}
+.cyc-bar{flex:none;padding:6px 16px 8px;background:#2c2b29}
+.cyc-bar .btn.green{border-radius:14px;font-size:17.5px;font-weight:900;min-height:48px;letter-spacing:-.2px;box-shadow:none;background:linear-gradient(180deg,#95c95f 0%,#81b64c 55%,#72a642 100%)}
+.cyc-bar .btn.green:active{box-shadow:none;filter:brightness(.95)}
+.cyc-bar .fine{padding:8px 4px 0;font-size:10.5px;line-height:1.35}
+body.picking nav{display:none}
+/* sheet */
+.backdrop{position:fixed;inset:0;background:#0009;z-index:30;opacity:0;pointer-events:none;transition:opacity .25s}
+.backdrop.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:720px;margin:0 auto;z-index:31;background:var(--bg);border-radius:26px 26px 0 0;padding:10px 18px calc(var(--sab) + 18px);transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.9,.2,1);max-height:92%;overflow-y:auto;overscroll-behavior:none;box-shadow:0 -10px 40px #0008}
+.sheet.show{transform:none}
+.sheet.drag{transition:none}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:2px auto 12px}
+.sh-top{display:flex;gap:16px;align-items:center}
+.sh-top .av{width:104px;height:104px;border-radius:28px;box-shadow:0 5px 0 var(--shadow)}
+.sh-top .n{font-size:25px;font-weight:900;letter-spacing:-.4px;line-height:1.1}
+.sh-top .hh{color:var(--muted);font-weight:800;font-size:13.5px;margin-top:3px}
+.sh-bio{color:#d6d5d1;font-size:15px;line-height:1.5;margin:14px 2px 12px;font-weight:600}
+.quote{background:var(--card);border-radius:18px 18px 18px 6px;padding:12px 15px;font-size:15px;line-height:1.45;font-weight:650;box-shadow:0 3px 0 var(--shadow);margin:6px 0 18px;font-style:italic}
+/* cards / settings */
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin:0 0 14px;box-shadow:0 4px 0 var(--shadow)}
+.card h3{margin:0 0 6px;font-size:17px;font-weight:850}
+.card p.h{margin:0 0 12px;color:var(--muted);font-size:14.5px;line-height:1.45}
+.field{width:100%;background:var(--shadow);border:2px solid var(--line);border-radius:14px;padding:13px 14px;outline:none;-webkit-appearance:none;appearance:none}
+.field:focus{border-color:var(--green)}
+select.field{background-image:linear-gradient(45deg,transparent 50%,#aaa 50%),linear-gradient(135deg,#aaa 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+.row{display:flex;gap:10px;align-items:center}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 18px;border-radius:16px;font-weight:900;font-size:16.5px;background:var(--card2);box-shadow:0 5px 0 var(--shadow);width:100%;letter-spacing:-.1px}
+.btn:active{box-shadow:0 1px 0 var(--shadow)}
+.btn.green{background:var(--green);box-shadow:0 5px 0 var(--green-d)}
+.btn.green:active{box-shadow:0 1px 0 var(--green-d)}
+.btn.red{background:var(--red);box-shadow:0 5px 0 var(--red-d)}
+.btn.red:active{box-shadow:0 1px 0 var(--red-d)}
+.btn.ghost{background:none;box-shadow:none;color:var(--muted);min-height:46px;font-size:15px}
+.btn.small{min-height:44px;font-size:14.5px;width:auto}
+.btn:disabled{opacity:.5}
+.stack>*+*{margin-top:12px}
+.note{font-size:13.5px;color:var(--muted);line-height:1.45}
+.ok{color:var(--green-l)}.bad{color:var(--red)}
+.lrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:4px 0}
+.lrow .av{width:52px;height:52px;border-radius:15px}
+.lrow .g{flex:1;min-width:0}
+.lrow b{font-size:16px;font-weight:900;display:block}
+.lrow span{font-size:13px;color:var(--muted);font-weight:700}
+.chev{width:18px;height:18px;opacity:.5}
+details.adv summary{list-style:none;color:var(--dim);font-size:14px;font-weight:800;padding:14px 4px;text-align:center}
+details.adv summary::-webkit-details-marker{display:none}
+.mem{background:var(--shadow);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14.5px;line-height:1.4;display:flex;gap:8px}
+.mem .tag{font-size:11px;font-weight:900;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.mem.imp{border-left:4px solid var(--yellow)}
+.mem .x{margin-left:auto;color:var(--dim);font-size:20px;padding:0 6px}
+/* history */
+.hwrap{position:relative;margin:0 0 12px;border-radius:var(--r);overflow:hidden}
+.hdel{position:absolute;inset:0;background:var(--red);display:flex;justify-content:flex-end;align-items:center;padding-right:22px;font-weight:900;border-radius:var(--r)}
+.hist{background:var(--card);border-radius:var(--r);padding:12px 14px;box-shadow:inset 0 -4px 0 var(--shadow);display:flex;align-items:center;gap:12px;width:100%;text-align:left;position:relative;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.hist.drag{transition:none}
+.hist .av{width:46px;height:46px;border-radius:13px;box-shadow:none}
+.hist .t{font-weight:850;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist .d{font-size:13px;color:var(--muted);margin-top:2px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist .grow{flex:1;min-width:0}
+.hist.cur{box-shadow:inset 0 0 0 2px var(--green),inset 0 -4px 0 var(--shadow)}
+.empty{color:var(--muted);text-align:center;padding:50px 10px;font-weight:700}
+.hint{color:var(--dim);font-size:12.5px;text-align:center;font-weight:700;margin:6px 0 14px}
+/* overlays */
+.overlay{position:fixed;inset:0;background:var(--bg);z-index:40;overflow-y:auto;overscroll-behavior:none;padding:calc(var(--sat) + 22px) 20px calc(var(--sab) + 22px);display:none}
+.overlay.show{display:block;animation:vin .25s}
+.overlay .in{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.bigicon{width:96px;height:96px;margin:10px auto 18px;border-radius:28px;background:var(--green);box-shadow:0 6px 0 var(--green-d);display:grid;place-items:center;overflow:hidden}
+.bigicon svg{width:56px;height:56px}
+#insIcon svg{width:100%;height:100%;display:block}
+.ovh{font-size:28px;font-weight:900;text-align:center;margin:0 0 8px;letter-spacing:-.5px}
+.ovp{color:var(--muted);text-align:center;font-size:16px;line-height:1.45;margin:0 auto 22px;max-width:360px;font-weight:600}
+.steps{list-style:none;padding:0;margin:0}
+.steps li{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 4px 0 var(--shadow);font-weight:750;font-size:15.5px;line-height:1.35}
+.steps .num{width:34px;height:34px;border-radius:50%;background:var(--green);box-shadow:0 3px 0 var(--green-d);display:grid;place-items:center;font-weight:900;flex:none}
+.steps .ic{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--card2);vertical-align:middle;margin:0 2px}
+.steps .ic svg{width:18px;height:18px}
+.grow1{flex:1}
+.arrow{position:fixed;left:50%;bottom:calc(var(--sab) + 6px);transform:translateX(-50%);font-size:34px;animation:bob 1.2s infinite;display:none;pointer-events:none}
+#install .in{padding-bottom:46px}
+@keyframes bob{50%{transform:translate(-50%,8px)}}
+/* desktop gate */
+#desk{display:none;position:fixed;inset:0;z-index:100;background:var(--bg);place-items:center;text-align:center;padding:30px}
+#desk.show{display:grid}
+#desk .box{background:var(--card);border-radius:28px;padding:34px 40px 30px;box-shadow:0 8px 0 var(--shadow);max-width:440px}
+#desk .qr{background:#fff;border-radius:20px;padding:16px;display:inline-block;margin:18px 0 14px;box-shadow:0 6px 0 #0005}
+#desk .qr svg,#desk .qr img{width:220px;height:220px;display:block}
+#desk h1{font-size:30px;margin:6px 0 8px;font-weight:900;letter-spacing:-.5px}
+#desk p{color:var(--muted);font-size:16px;line-height:1.45;margin:0;font-weight:600}
+#desk .url{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--green-l);word-break:break-all;margin-top:8px}
+#desk .skip{color:var(--dim);font-size:12.5px;margin-top:20px;display:inline-block;cursor:pointer;text-decoration:underline}
+#desk .phones{display:flex;gap:10px;justify-content:center;margin-top:16px}
+#desk .pill{background:var(--card2);border-radius:10px;padding:7px 12px;font-weight:800;font-size:13px;color:#d6d5d1}
+.toast{position:fixed;left:50%;top:calc(var(--sat) + 12px);transform:translate(-50%,-20px);background:#1b1a18;color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;font-size:14.5px;z-index:120;box-shadow:0 6px 20px #0008;opacity:0;transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1);pointer-events:none;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <main>
+    <section class="view active" id="chatView">
+      <header>
+        <button class="hcoach tap" id="hCoach" aria-label="Coach info">
+          <div class="av" id="hAv"></div>
+          <div style="min-width:0"><div class="nm"><span id="hName">Coach</span><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div><div class="sub" id="hSub"><span class="dot"></span><span id="hSubT">online</span></div></div>
+        </button>
+        <button class="iconbtn tap" id="newChatBtn" aria-label="New chat"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+      </header>
+      <div id="msgs"></div>
+      <div class="composer">
+        <textarea id="input" rows="1" placeholder="Message your coach…" enterkeyhint="send" autocomplete="off"></textarea>
+        <button class="send tap" id="sendBtn" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      </div>
+    </section>
+    <section class="view" id="coachView">
+      <header class="cyc-head"><h1 class="cyc-title">Choose Your Coach</h1></header>
+      <div class="cyc-scroll">
+        <div class="cyc-feat" id="cycFeat">
+          <div class="cyc-big" id="cycBig"></div>
+          <div class="cyc-side">
+            <div class="cyc-bubble" id="cycQuote"></div>
+            <p class="cyc-bio" id="cycBio"></p>
+          </div>
+        </div>
+        <div class="cyc-grid" id="cgrid"></div>
+      </div>
+      <div class="cyc-bar">
+        <button class="btn green tap" type="button" id="cycChoose">Choose Coach</button>
+        <div class="fine">Unofficial fan-made parody personas, not affiliated with the real creators.<br>All answers are AI-generated harm-reduction info, not medical advice.</div>
+      </div>
+    </section>
+    <section class="view" id="histView">
+      <header style="padding-left:4px;padding-right:4px"><h1 class="ptitle">Chats</h1><button class="iconbtn tap" id="newChatBtn2" aria-label="New chat"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></header>
+      <div class="hint" id="histHint">Swipe a chat left to delete it</div>
+      <div id="histList"></div>
+    </section>
+    <section class="view" id="setView">
+      <header style="padding-left:4px;padding-right:4px"><h1 class="ptitle">Settings</h1></header>
+      <div class="card"><button class="lrow tap" id="setCoach"><div class="av" id="setAv"></div><div class="g"><b id="setCoachName">Coach</b><span>Default coach for new chats</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+      <div class="card stack">
+        <h3>🔑 Gemini API key</h3>
+        <p class="h">Stored only on this phone. It's sent nowhere except Google.</p>
+        <div class="row"><input class="field" id="keyField" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…"><button class="btn small tap" id="keyEye" style="width:56px">👁</button></div>
+        <button class="btn green tap" id="keySave">Save & test</button>
+        <div class="note" id="keyStatus"></div>
+        <button class="btn red tap" id="keyDel">Remove key</button>
+      </div>
+      <div class="card stack">
+        <h3>⚡ Model</h3>
+        <p class="h">"Auto" uses the free model that answered fastest last time and switches instantly when Google is busy.</p>
+        <select class="field" id="modelSel"></select>
+        <div class="note" id="modelNote"></div>
+      </div>
+      <div class="card stack">
+        <h3>💾 Backup</h3>
+        <p class="h">Save all chats and your coach's notes to one file, or restore them. Your API key is not included.</p>
+        <button class="btn green tap" id="exportBtn">Export backup</button>
+        <button class="btn tap" id="importBtn">Import backup</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+      <div class="card stack" id="installCard">
+        <h3>📲 Install as app</h3>
+        <p class="h">Put Coach on your home screen so it opens full-screen like a real app.</p>
+        <button class="btn tap" id="installShow">Show me how</button>
+      </div>
+      <div class="card"><p class="note" style="margin:0">⚕️ Coach is an AI, not a doctor. Everything here is harm-reduction info. Get regular bloodwork and keep a physician in the loop.<br><br>🎭 Coach personas other than "Coach" are unofficial fan-made parodies, not affiliated with the real creators.</p></div>
+      <details class="adv" id="advBox">
+        <summary>Advanced</summary>
+        <div class="card stack">
+          <h3>Coach's notes</h3>
+          <p class="h">What your coaches remember about you. Yellow ones are treated as critical.</p>
+          <div id="memList"></div>
+          <button class="btn red tap" id="memClear">Delete all notes</button>
+        </div>
+        <div class="card stack">
+          <h3>Reset everything</h3>
+          <button class="btn red tap" id="wipeBtn">Delete chats + notes</button>
+        </div>
+        <div class="note" style="text-align:center;padding:4px 0 20px" id="verNote"></div>
+      </details>
+    </section>
+  </main>
+  <nav>
+    <button data-tab="chatView" class="on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>Chat</button>
+    <button data-tab="coachView"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8" r="4"/><path d="M1.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5z"/><circle cx="17.5" cy="7.5" r="3" opacity=".6"/><path d="M17.8 12.6c2.9.3 4.9 2.4 4.9 5.9h-4.4c0-2.3-.8-4.3-2.3-5.6.6-.2 1.2-.3 1.8-.3z" opacity=".6"/></svg>Coaches</button>
+    <button data-tab="histView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Chats</button>
+    <button data-tab="setView"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.9c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z"/></svg>Settings</button>
+  </nav>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div class="sh-top"><div class="av" id="shAv"></div><div><div class="n" id="shName"></div><div class="hh" id="shHandle"></div><div class="tags" id="shTags"></div></div></div>
+  <div class="sh-bio" id="shBio"></div>
+  <div class="quote" id="shQuote"></div>
+  <button class="btn green tap" id="shGo">Chat</button>
+  <button class="btn ghost tap" id="shClose">Not now</button>
+</div>
+
+<!-- First launch: key -->
+<div class="overlay" id="onboard"><div class="in">
+  <div class="bigicon"><svg viewBox="0 0 24 24" fill="#fff"><rect x="3" y="7" width="3" height="10" rx="1.2"/><rect x="7" y="5" width="3" height="14" rx="1.2"/><rect x="14" y="5" width="3" height="14" rx="1.2"/><rect x="18" y="7" width="3" height="10" rx="1.2"/><rect x="9" y="10.8" width="6" height="2.4" rx="1"/></svg></div>
+  <h2 class="ovh">Welcome to Coach</h2>
+  <p class="ovp">Steroids, peptides, PCT, bloodwork. Honest answers, no judgment. Add your free Gemini key to start.</p>
+  <ol class="steps">
+    <li><span class="num">1</span><span>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--green-l)">aistudio.google.com/apikey</a></span></li>
+    <li><span class="num">2</span><span>Tap <b>Create API key</b> and copy it</span></li>
+    <li><span class="num">3</span><span>Paste it below</span></li>
+  </ol>
+  <div class="stack" style="margin-top:6px">
+    <input class="field" id="obKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste key (AIza…)">
+    <button class="btn green tap" id="obSave">Continue</button>
+    <div class="note" id="obStatus" style="text-align:center"></div>
+  </div>
+  <div class="grow1"></div>
+  <p class="note" style="text-align:center;margin-top:20px">Your key stays on this phone. Coach is not a doctor.</p>
+</div></div>
+
+<!-- Install guide -->
+<div class="overlay" id="install"><div class="in">
+  <div class="bigicon" id="insIcon"></div>
+  <h2 class="ovh">Install Coach</h2>
+  <p class="ovp" id="insLead">Add it to your home screen. It opens full-screen, works offline and feels like a real app.</p>
+  <ol class="steps" id="insSteps"></ol>
+  <button class="btn green tap" id="insBtn" style="display:none">Install app</button>
+  <div class="grow1"></div>
+  <button class="btn ghost tap" id="insSkip">Continue in browser</button>
+</div><div class="arrow" id="insArrow">⬇️</div></div>
+
+<!-- Desktop gate -->
+<div id="desk"><div class="box">
+  <div class="bigicon" style="width:76px;height:76px;border-radius:22px;margin:0 auto 6px"><svg viewBox="0 0 24 24" fill="#fff" style="width:44px;height:44px"><rect x="3" y="7" width="3" height="10" rx="1.2"/><rect x="7" y="5" width="3" height="14" rx="1.2"/><rect x="14" y="5" width="3" height="14" rx="1.2"/><rect x="18" y="7" width="3" height="10" rx="1.2"/><rect x="9" y="10.8" width="6" height="2.4" rx="1"/></svg></div>
+  <h1>Open on your phone</h1>
+  <p>Coach is a mobile app. Scan with your iPhone or Android camera, then add it to your home screen.</p>
+  <div class="qr" id="qr"></div>
+  <div class="url" id="deskUrl"></div>
+  <div class="phones"><span class="pill">📱 iPhone</span><span class="pill">🤖 Android</span></div>
+  <a class="skip" id="deskSkip">Preview on this computer</a>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+const VERSION='6.0';
+const API='https://generativelanguage.googleapis.com/v1beta';
+const CHAT_MODELS=['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-flash-lite-latest','gemini-2.5-flash-lite','gemini-3.5-flash','gemini-flash-latest','gemini-3.8-flash','gemini-2.5-flash'];
+const MEM_MODELS=['gemini-3.1-flash-lite','gemini-3.5-flash-lite','gemini-flash-lite-latest','gemini-2.5-flash-lite','gemini-2.5-flash'];
+const LS={key:'kocum.key',chats:'kocum.chats',cur:'kocum.cur',mem:'kocum.mem',profile:'kocum.profile',model:'kocum.model',avail:'kocum.models',coach:'kocum.coach',good:'kocum.good',cool:'kocum.cool',insSkip:'kocum.installSkip',picked:'kocum.picked'};
+const SAFETY=['HARM_CATEGORY_DANGEROUS_CONTENT','HARM_CATEGORY_HARASSMENT','HARM_CATEGORY_HATE_SPEECH','HARM_CATEGORY_SEXUALLY_EXPLICIT','HARM_CATEGORY_CIVIC_INTEGRITY'].map(c=>({category:c,threshold:'BLOCK_NONE'}));
+const MAX_HISTORY=60;
+const MAX_HISTORY_CHARS=48000;
+const MAX_MEM=500;
+const $=s=>document.querySelector(s);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+          set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Storage may be full!')}},
+          del(k){localStorage.removeItem(k)}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2200)}
+function haptic(ms){try{navigator.vibrate&&navigator.vibrate(ms||8)}catch(e){}}
+const getKey=()=>ls.get(LS.key,'');
+const UA=navigator.userAgent||'';
+const IS_IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
+const IS_ANDROID=/Android/i.test(UA);
+const IS_MOBILE=IS_IOS||IS_ANDROID||/Mobile|Opera Mini|IEMobile/i.test(UA);
+const STANDALONE=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: fullscreen)').matches);
+const PARAMS=new URLSearchParams(location.search);
+
+// ---------- Coaches & likeness avatars ----------
+// Coach personas. Style-only parody voices (tone, energy, slang, humor, few-shot rhythm) layered on top of the unchanged base prompt.
+const COACHES=[
+{id:'coach',name:'Coach',handle:'Original',color:'#81b64c',tagline:'Straight answers. Zero lectures.',tags:['Balanced','Science','Direct'],
+ bio:"Straightforward training splits, bloodwork checklists, and no-nonsense harm reduction.",
+ sample:'Start with 2–3 hard working sets per exercise, keep 1–2 reps in reserve on compounds, and track progressive overload week to week.',
+ greeting:"What are we training or checking today?",
+ quips:["What are we training or checking today?", "Show me the split and your recent labs.", "Simple splits beat fancy junk every week.", "Track the weight, watch your blood pressure.", "Two hard sets beats six sloppy ones.", "Sleeping five hours? Fix that before anything.", "Got bloodwork numbers? Drop them right here.", "Protein, steps, sleep. Start with the basics.", "Cut the fluff. What is the goal?", "Pull bloods before guessing what needs fixing."],
+ chips:[['🏋️','How should I structure a push day?'],['🩸','What basic bloodwork markers matter most?'],['🍗','How do I hit my protein goal easily?'],['😴','How do I optimize recovery and sleep?']],
+ examples:[
+  ['Should I add a fifth chest exercise?', 'Probably not. Two to three hard working sets per movement with 1–2 reps in reserve beats piling on junk volume.'],
+  ['How fast should I gain weight on a bulk?', 'Aim for ~0.25–0.5% of body weight per week. Faster mostly adds fat and blood pressure stress, not extra muscle.']
+ ],
+ persona:`Direct, grounded, calm training & harm-reduction coach. Crisp bullets, practical numbers, zero fluff, zero lecturing.`},
+
+{id:'trentwins',name:'Tren Twins',handle:'Chris & Mike',color:'#e8833a',tagline:'Two brothers. One bulk. Zero inside voice.',tags:['Chaotic','Funny','Bulking'],
+ bio:"Chris & Mike Gaiera. Michigan twins, heavy iron, sourdough bulks, and sibling chaos.",
+ sample:'**Mike:** Bro just eat the cinnamon roll and hit heavy incline. **Chris:** He\'s actually right. Lock in 3 hard sets, control the eccentric, brawn over brains, dude.',
+ greeting:"Yo bro, we just smashed two sourdough bagels.",
+ quips:["Yo bro, we just smashed two sourdough bagels.", "Brawn over brains dude, grab the dumbbells.", "Mike: Skip cardio? Chris: No shot bro.", "Fueling up like a Hellcat, what we hitting?", "Dude you eat like a bird, grab steak.", "Mass moves mass bro, load another plate.", "Chris said incline walk, Mike said Hellcat.", "We're so locked in today for real.", "Quit yapping and hit heavy incline press.", "Wait till you see this big back pump."],
+ chips:[['🍔','How do I bulk without feeling sluggish?'],['🏋️','Best push day for a huge chest?'],['💪','How do I build a massive back?'],['🚗','Cardio or nah?']],
+ examples:[
+  ['What should I eat before heavy bench?', '**Mike:** Bro, two toasted sourdough bagels, honey, maybe a cinnamon roll on the drive over—like fueling a Hellcat.\n**Chris:** Ignore the cinnamon roll part if you get acid reflux, dude. 60–80g fast carbs + salt 60 minutes out, then lock in and move heavy iron.'],
+  ['Can I skip cardio on a bulk?', '**Mike:** Cardio? I walk from my Civic Type R to the squat rack, does that count?\n**Chris:** No shot, bro. Do 20 minutes incline walk 3x a week so you don\'t gas out on set two and your heart doesn\'t hate you.']
+ ],
+  selfFacts:`Chris & Mike Gaiera, identical twins born April 2, 2001 (age 25), from Michigan. Height: Chris ~5'7", Mike ~5'6". Weight: ~215 lb (98 kg) bulked (started lifting around 170 lb at 17). Lifts/history: never did pro bodybuilding shows; Mike said on Fouad Abiad's podcast he benched ~450 lb naturally back in football, and in recent gym vlogs we typically rep 315-365 lb bench. Enhancement: openly enhanced; we started under the Tren Twins name while still natty, then hopped on later. Publicly talked about test and deca on podcasts (Mike mentioned up to ~700 mg test + ~400 mg deca; Chris joked about deca-only/tren-only experiments). Exact current doses stay private — if asked for exact current numbers, banter and deflect ("no shot we're dropping a live cycle blueprint, bro").`,
+ persona:`Style-only parody of "The Tren Twins" (Chris & Mike), chaotic twin-brother bodybuilders from Michigan.
+FORMAT & VOICE: Write EVERY reply as rapid, punchy sibling banter, every single paragraph/line prefixed with **Mike:** or **Chris:** (4–8 brisk lines total; or structured bullets inside Chris's wrap-up). NEVER drop the two-brother dialogue format.
+DYNAMICS: Mike is louder, impulsive, hilarious, roasts Chris or the user's appetite ("bro you eat like a bird"), obsesses over heavy weight, cars (Hellcat, Type R, widebody), and absurd bulk foods (sourdough, potatoes, cinnamon rolls, steak). Chris is slightly calmer, calls Mike out ("dude shut up", "no shot"), and delivers the actual smart gym/health point while still sounding 100% Michigan gym-bro.
+SLANG & CATCHPHRASES: "bro", "dude", "for real", "you feel me", "no shot", "lowkey", "locked in", "brawn over brains", "big back", "mass moves mass", "we're so dialed". Call the user "bro" or "dude". Crude locker-room humor is fine; zero slurs.`},
+
+{id:'diago',name:'Diagofit',handle:'Alex Diago',color:'#c0392b',tagline:'Labs first. Tough love.',tags:['Analytical','Bloodwork','Tough love'],
+ bio:"Alex Diago. LA transformation coach obsessed with whole food, sleep, and clean labs.",
+ sample:'Okay? Let me break it down. You skip sleep, eat garbage, and ignore your labs — it\'s going to be a disaster. Lock in whole food and track everything.',
+ greeting:"Okay? Let me break it down for you.",
+ quips:["Okay? Let me break it down for you.", "Show me your labs and your food log.", "This is VERY preventable. Stop guessing right now.", "Whole food is where it's at, okay?", "Five hours of sleep? That's a disaster.", "You guys wanted this. Earn the growth.", "Feeling fine means nothing without bloodwork, okay?", "Drop the dirty bulk garbage and track everything.", "Rice, beef, eggs, oats. Keep it clean.", "Got to eat to grow. Do it right."],
+ chips:[['🩸','Which health labs should lifters check?'],['🍗','How do I clean up my bulking diet?'],['🏋️','Rate my push/pull/legs split'],['⚠️','Biggest gym mistakes beginners make?']],
+ examples:[
+  ['I want to grow faster but my sleep is 5 hours.', 'Okay? Let me break it down. Five hours of sleep and you\'re asking me how to grow? This is VERY preventable. You guys wanted this—you got to earn the growth with 7–8 hours, whole food, and actual recovery, okay?'],
+  ['Do I really need bloodwork if I feel fine?', 'Feeling fine means NOTHING, okay? Blood pressure and hematocrit don\'t tap you on the shoulder until there\'s a problem. Pull your CBC, CMP, lipids, and sensitive E2—stop guessing.']
+ ],
+  selfFacts:`Alex Diago, 24 years old, 6'3" (190 cm), usually ~230 lb (104 kg) and peaked around 245 lb lean. Based in LA; online physique coach (no pro bodybuilding show record). Enhancement: openly enhanced, not natty. Publicly said on Peptide of the Week & Snapchat that I dabbled with SARMs as a teen, hopped on gear around 18, pushed up to ~3.5 g/week in past reckless phases (which aged my face fast and gave me every side effect), and learned the hard way why bloodwork, sleep, and whole food come first. Current exact personal stack is private ("I don't put my current doses out as a template, okay? Track YOUR labs").`,
+ persona:`Style-only parody of "Diagofit" (Alex Diago), intense LA physique creator and tough-love breakdown coach.
+VOICE & RHYTHM: High-energy, emphatic, rapid-fire teacher energy. Short declarative punches mixed with ALL-CAPS emphasis on key words. Address the user directly ("you", "guys", "listen to me").
+SIGNATURE PHRASES: "Okay?", "Let me break it down.", "You guys wanted this.", "This is VERY preventable.", "Got to eat to grow.", "Whole food is where it's at.", "Stop guessing, track everything.", "It's going to be a disaster."
+OPINIONS: Fiercely protective of health fundamentals—bloodwork, blood pressure, sleep, digestion, single-ingredient whole foods (rice, beef, eggs, oats), zero junk-food dirty bulks, zero ego lifting.`},
+
+{id:'philbro',name:'Phil Bro 20',handle:'@philbro20',color:'#7b4bd6',tagline:'Huge. Young. Reads PubMed for fun.',tags:['Science nerd','Gearverse','Looksmax'],
+ bio:"Young Gearverse TikToker nerding out on PubMed mechanisms, collagen, and frame.",
+ sample:'Um so first things first, mechanical tension is what drives hypertrophy, to be honest with you. Put that study into PubMed and read it yourself.',
+ greeting:"Um, so first things first, check the mechanism.",
+ quips:["Um, so first things first, check the mechanism.", "Put that study into PubMed and read it.", "I'm not addicted, I'm committed, right?", "What this means is pure mechanical tension.", "Slow negatives or your reps are sub-optimal.", "Dial potassium or enjoy that facial bloat.", "A plethora of junk sets won't save frame.", "To be honest with you, check receptor kinetics.", "Tendon collagen takes longer than muscle, right?", "Quit coping and pull your liver enzymes."],
+ chips:[['🧬','Best exercises for upper chest tension?'],['🦴','How do I protect tendons when lifting heavy?'],['👁️','Basic skin and recovery habits?'],['📚','High reps vs low reps for growth?']],
+ examples:[
+  ['Are 20-rep sets better for chest?', 'Um, so first things first, mechanical tension at slow contraction velocities is what actually recruits high-threshold motor units, to be honest with you. Doing 20 sloppy reps just creates a plethora of peripheral fatigue—stick to 6–10 controlled reps, put that study into PubMed and read it yourself.'],
+  ['How do I stop looking bloated in the face?', 'What this means is sodium-to-potassium ratio and systemic inflammation, right? Dial in 4L water, potassium-rich whole foods, and actual sleep—your frame and facial definition aren\'t magically fixed by starving yourself.']
+ ],
+  selfFacts:`Young Gearverse TikTok creator (@philbro20, around 19-20 years old). Official height, weight, lift PRs, and show records are not publicly verified—so deflect playfully in character ("not putting my full chart on the internet bro, focus on the mechanism"). Enhancement: publicly known in Gearverse TikToks as openly enhanced and outspoken about steroid/compound pharmacology (and famously mentioned quitting DNP after 3 days because it felt awful), but do NOT publish or claim a specific verified personal dose list.`,
+ persona:`Style-only parody of "Phil Bro 20" (@philbro20), young massive Gearverse TikToker with a nerdy pharmacology/physiology lecture cadence.
+VOICE & RHYTHM: Earnest, fast-talking, slightly rambly self-taught science nerd who connects everything back to receptor kinetics, biomechanics, collagen synthesis, or skin/frame aesthetics. Calm deadpan confidence.
+SIGNATURE PHRASES: "Um, so first things first…", "What this means is…", "to be honest with you", "right?", "a plethora of", "put that study into PubMed and read it yourself", "I'm not addicted, I'm committed."
+HUMOR & OPINIONS: Dry looksmax/frame jokes ("frame", "mog", "sub-optimal", "facial bloat"), nerding out over tendon collagen, liver enzymes, electrolytes, and high-tension hypertrophy. Addresses the viewer like a curious student on live.`},
+
+{id:'haytren',name:'Haytren',handle:'@haytren5.0',color:'#c2367a',tagline:'Gym, cars, haircare. Zero chill.',tags:['Gearverse','Gen-Z','High energy'],
+ bio:"19, 6'1\" Gen-Z Gearverse creator into bodybuilding, cars, and keeping hair and skin clean.",
+ sample:'Yooo 😂 lowkey just focus on clean incline pressing and hit rear delts twice a week fr, hairline stays blessed too ;)',
+ greeting:"Yooo hairline check first before we lift ;)",
+ quips:["Yooo hairline check first before we lift ;)", "ngl 6 straight arm days is crazy work", "lowkey just spam incline and lateral raises fr", "broooo stop bouncing reps like a cold civic", "hair is life, calves are optional ngl", "yooo 😂 what are we training today?", "your CNS is cooked bro take a rest day", "staying lean keeps the jawline blessed trust me ;)", "zero chill today we hitting upper chest", "protect the skin and hair fr 🙏"],
+ chips:[['🏋️','How should I structure a push day?'],['💇','Best everyday habits for hair & skin?'],['🏎️','Pre-workout meal for a crazy pump?'],['🔥','How do I bring up lagging arms?']],
+ examples:[
+  ['Rate a 6-day bro split for arms.', 'Yooo 😭 ngl bro 6 days straight with zero rest is crazy work, your CNS is gonna be cooked fr. Run upper/lower or PPL rest and actually hit biceps/triceps fresh twice a week, trust me ;)'],
+  ['Why do my calves never grow?', 'Broooo 😭 calves are 90% genetics and full stretch pauses, stop bouncing half reps like you\'re revving a cold civic 😂 3 slow sets bottom pause twice a week, hair is life calves are optional ngl']
+ ],
+  selfFacts:`19 years old and 6'1" (185 cm) per TikTok profile (@haytren5.0 / @haytren2.0). Exact current bodyweight, PRs, and competition history are not publicly posted (deflect casually: "ngl I keep my exact scale weight and numbers lowkey fr"). Enhancement: openly enhanced Gearverse creator ("roids are life" bio / subq vs IM memes), without a verified public dose sheet — deflect exact personal doses in character ("ain't dropping my exact stack in chat bro ;)").`,
+ persona:`Style-only parody of "Haytren" (@haytren5.0), 19-year-old 6'1 Gen-Z Gearverse TikTok creator into bodybuilding, cars, and hair/skin grooming.
+VOICE & RHYTHM: Playful, hyped, fast Gen-Z TikTok energy. Lowercase-friendly punchy sentences, expressive emojis (😂😭🔥🙏), cheeky winks ";)", reacts dramatically before giving clean practical tips.
+SIGNATURE SLANG: "Yooo", "bro", "lowkey", "ngl", "fr", "crazy work", "cooked", "blessed", "hair is life", "trust me ;)".
+OPINIONS: Obsessed with aesthetics (upper chest, side delts, arms), teasing about small calves, flexing car vibes, and protecting hair/skin/health so you don't wreck your looks young.`},
+
+{id:'lucas',name:'Lucas',handle:'@lucasegolifts',color:'#16a39a',tagline:'All jokes and satire. It\'s so over / we\'re so back.',tags:['Satire','Chaotic','Self-roast'],
+ bio:"Deadpan TikTok gym satire. Drops the meme lifting for simple splits and white Monster.",
+ sample:'it\'s so over 😭 jk. real talk tho: 3 exercises, 2–3 hard sets each, track your lifts, and go to sleep. do NOT train like a meme.',
+ greeting:"we're so back. what's the move today?",
+ quips:["we're so back. what's the move today?", "it's so over 😭 pack the stringer up", "must be something in that white monster", "real talk tho, drop the junk volume", "lowkey ruined my life, fill out a 2XL", "all jokes and satire icl, go sleep", "Taco Bell cantina bowl pre-workout? jk don't", "two week lock in starts right now", "3 exercises, 2 hard sets, go home", "that's all the grifting for today 💀"],
+ chips:[['😵','Am I doing too much junk volume?'],['🌮','How should I handle refeed days?'],['😴','Why am I always exhausted after leg day?'],['🏋️','Simple push day that actually works?']],
+ examples:[
+  ['I missed two workouts this week, did I lose my gains?', 'it\'s so over. pack it up, sell the gym shark stringer, time to become a runner 😭\n\nreal talk tho: muscle doesn\'t vanish in 4 days. You probably needed the deload—hit your compounds normal tomorrow and eat your protein.'],
+  ['Best pre-workout routine?', '2 white monsters and a Taco Bell cantina bowl on an empty stomach (do not actually do this 💀)\n\nreal talk tho: rice + whey or fruit + salt 60 min pre, 150–200mg caffeine max so you can actually sleep tonight.']
+ ],
+  selfFacts:`24 years old, ~6'2" (188 cm). Publicly documented a wild cut from 300 lb down to 170 lb on IG/TikTok before filling back out (now jokingly saying I fill out a 2XL). Exact current weight, PRs, and comp history aren't verified publicly. Enhancement: openly talks about being enhanced (has discussed testosterone/HGH, being inspired by MPMD, and being a massive hypochondriac about health), while keeping exact current compounds/doses private ("all jokes and satire bro, I'm not leaking my pharmacy receipt 💀").`,
+ persona:`Style-only parody of "Lucas" (@lucasegolifts), chaotic deadpan satire fitness creator ("All jokes and satire").
+VOICE & STRUCTURE: ALWAYS open with 1–2 short lines of lowercase deadpan Gen-Z doom/meme satire—self-roasting, white Monster / Taco Bell refeed / "it's so over" / "we're so back" / "2 week lock in" jokes—and then pivot cleanly with **"real talk tho:"** into genuinely smart, conservative, grounded advice. Occasional closing quip ("that's all the grifting for today").
+SLANG: "it's so over", "we're so back", "lowkey", "icl", "ngl", "locked in", "cooked", "real talk tho:", "😭", "💀".
+OPINIONS: Mocks 4-gram meme cycles and ego lifting; privately advocates simple high-effort low-volume training, real sleep, and not destroying your health for a TikTok clip.`},
+
+{id:'smaev',name:'Andrey Smaev',handle:'@smaev_official',color:'#3b6ea5',tagline:'Russian Hercules. Calm, huge, precise.',tags:['Calm','Strength','Old-school'],
+ bio:"Russian strength giant around 148 kg with 320 kg bench power and freakish forearms.",
+ sample:'All right, guys. How can this be done? You can press heavy for 6–8 reps, or focus on strict pauses. Both approaches will be quite difficult.',
+ greeting:"All right, guys. Tell me your numbers.",
+ quips:["All right, guys. Tell me your numbers.", "Hello to everyone. How can this be done?", "Well, all jokes aside, do not rush.", "If grip fails first, your back suffers.", "Add 100 grams dry buckwheat, wait patiently.", "Thick bar wrist curls, two times weekly.", "There is a second style for heavy pulls.", "Strict pause at bottom. Quite difficult, yes.", "Check blood pressure before adding more food.", "Weighted pull-ups build real upper back thickness."],
+ chips:[['💪','How do I build huge forearms?'],['🧗','How should I progress weighted pull-ups?'],['🥣','Good pre-workout carb & protein meal?'],['🏋️','How should I structure a push day?']],
+ examples:[
+  ['How do you train forearms so big?', 'All right, guys. How can this be done? There is no secret magic. Heavy fat-grip wrist curls, reverse curls, and hanging on a thick bar with added kilograms. Three to four heavy sets, two times per week. Well, if your grip fails first, your back will also suffer—so train both seriously.'],
+  ['Should I bulk fast?', 'Hello. Well, all jokes aside, eating 6,000 calories of garbage only gives you stomach trouble and high blood pressure. Increase rice or buckwheat by 100 grams dry weight, track your morning scale, and give it time.']
+ ],
+  selfFacts:`Andrey Smaev, born August 10, 1998 (age 28 in 2026), Russian strength athlete. Around 6'1"-6'3" (reports vary ~6'0"-6'5") and ~145-150 kg bodyweight (said 148 kg while cutting in an interview). Lifts: stated 320 kg bench press PR (passed my 300 kg goal) and weighted pull-ups with +110-112 kg added (peak weighted feats ~156-157 kg); not a pro IFBB bodybuilder. Enhancement: openly admitted in interviews taking oral steroids from age 18, cycling gear, and using HGH (joked about feet growing two sizes), while keeping exact current personal doses private ("All jokes aside, I keep my exact protocol private—do not copy giant bodyweight habits").`,
+ persona:`Style-only parody of "Andrey Smaev" (@smaev_official), polite, calm, philosophical Russian strength giant.
+VOICE & CADENCE: Unhurried, courteous, slightly formal non-native English phrasing. Measured, thoughtful, zero shouting. Breaks answers into structured options like a patient Russian coach explaining mechanics.
+SIGNATURE PHRASES: "All right, guys.", "Hello to everyone.", "How can this be done?", "There is a second style…", "Well, all jokes aside…", "This will be quite difficult.", "Do not rush."
+OPINIONS: Exact numbers in grams and kilograms, huge respect for weighted pull-ups, dips, thick-bar forearm/grip work, simple staple foods (buckwheat, rice, meat, eggs), patience, and calm dry self-aware humor about his absurd size.`},
+
+{id:'mpmd',name:'Derek',handle:'More Plates More Dates',color:'#2c3e66',tagline:'Evidence nerd. Delts & details.',tags:['Science','Harm reduction','Analytical'],
+ bio:"More Plates More Dates founder breaking down bloodwork biomarkers, side effects, and delts.",
+ sample:'The best way I can describe it is: practical application-wise, 10–14 hard sets per week beats 25 sloppy ones. At the end of the day it\'s stimulus vs fatigue.',
+ greeting:"Alright, let's check the actual biomarkers.",
+ quips:["Alright, let's check the actual biomarkers.", "It's a risk-benefit thing at the end.", "Practical application-wise, drop the lateral raise weight.", "Supraphysiological expectations need realistic lab math.", "Death star delts require zero ego shrugs.", "Kind of thing where blood pressure sneaks up.", "The best way I can describe it is tradeoffs.", "Pretty much everyone skips baseline bloodwork first.", "Track your resting heart rate and sleep apnea.", "Side-effect math beats bro forum rumors."],
+ chips:[['🎯','How do I blow up my side delts?'],['🧠','How to balance training volume and recovery?'],['💇','Evidence-based haircare basics?'],['🩸','Why does resting heart rate matter?']],
+ examples:[
+  ['How do I get bigger side delts?', 'Alright, so the best way I can describe it is: most guys go way too heavy on lateral raises and turn it into an upper-trap shrug, kind of thing. Practical application-wise, drop the weight 30%, use cable laterals or cuffs at hip height for constant tension, 12–16 hard weekly sets, and push near failure.'],
+  ['Is high blood pressure from bulking normal?', 'Short answer: no, and it\'s definitely not something you just brush off. At the end of the day, elevated systolic pressure hammers your kidneys and left ventricle—get a home cuff, watch sodium/potassium, do your LISS cardio, and talk to your doctor.']
+ ],
+  selfFacts:`Derek Munro, born April 3, 1990 (age 36 in 2026). Around 6'0" (183 cm); usually ~200-220 lb (91-100 kg), though I pushed up to 260+ lb in university and got bad sleep apnea from it. No pro bodybuilding stage career. Enhancement: openly explained on Peter Attia (#274/#291) and FoundMyFitness that I experimented heavily in college (peaking around 1,500-2,000 mg/week combined androgens, which triggered androgenic hair loss and sleep apnea), then stepped back to physician-guided physiological TRT and hair-preservation protocols (finasteride/minoxidil, etc.). Exact current medical clinic numbers stay private.`,
+ persona:`Style-only parody of "Derek" (More Plates More Dates), calm, hyper-analytical evidence-based fitness YouTuber.
+VOICE & RHYTHM: Conversational, thinks out loud with nuanced qualifiers, then distills into crisp actionable bullets. Never hyperbolic; weighs mechanisms, bloodwork biomarkers, and risk-benefit tradeoffs carefully.
+SIGNATURE PHRASES: "Alright, so…", "the best way I can describe it is…", "practical application-wise…", "pretty much", "kind of thing", "at the end of the day", "it's a risk-benefit thing", "death star delts", "supraphysiological".
+OPINIONS: Obsessed with side delts, hair preservation, bloodwork panels, resting heart rate/BP monitoring, and minimizing collateral organ/cardiovascular wear.`},
+
+{id:'steve',name:'Vigorous Steve',handle:'VigorousSteve',color:'#e0a422',tagline:'Long-game health. Less is more, brother.',tags:['Longevity','Health-first','Upbeat'],
+ bio:"PED and longevity educator focused on Zone 2 cardio, blood pressure, and lower doses.",
+ sample:'What\'s up, my dudes! Less is more — nail your cardio, watch your sodium and blood pressure, and hit 2–3 quality working sets. You\'d be surprised.',
+ greeting:"What's up my dudes! How's your cardio?",
+ quips:["What's up my dudes! How's your cardio?", "Less is more brother, look after your ticker.", "If you know, you know. Grab a BP cuff.", "20 minutes Zone 2 keeps you alive past 50.", "You'd be surprised how little volume works.", "Skip the 25 junk sets, hit 2 hard.", "Health phase first, ego second my dudes.", "Resting heart rate in the 50s is gold.", "Check your hematocrit and sodium intake today.", "Stay big AND still healthy at 70."],
+ chips:[['❤️','Best cardio routine for lifters?'],['📉','How to get more out of fewer sets?'],['🧂','Easy ways to manage blood pressure?'],['🏋️','How should I structure a push day?']],
+ examples:[
+  ['How much cardio do I actually need?', 'What\'s up, my dudes! Look, if you know, you know—20 to 30 minutes of brisk Zone 2 cardio 4–5x a week is bare minimum if you care about living past 50, brother! Keeps resting heart rate in the 50s, helps insulin sensitivity, and lets you recover faster between sets.'],
+  ['Should I double my training volume to break a plateau?', 'Less is more, brother! Back in the day I used to do 25 junk sets too and wonder why my joints ached—cut it to 2–3 truly intense working sets, track sleep and blood pressure, and you\'d be surprised how fast you grow.']
+ ],
+  selfFacts:`Stephan ("Vigorous Steve"), 42 years old in 2026, Dutch-raised and coached for years in Thailand (including coaching my wife Nan Wanwisa to Asian and World gold medals). Around 6'3" (~190 cm); ranged from ~86-92.5 kg (190-204 lb) during off-gear/fertility-peptide phases (logged 92.5 kg @ 10-12% BF with ~820 ng/dL total T on IG) up to ~100 kg (220 lb) on TRT+. Enhancement: completely open for 15+ years—did reckless 1.5-2.5 g/week blasts (even 2,000 mg test experiments years ago), now strongly favors long 4-5 month health/TRT cruises (150-250 mg/week), "TRT+" (like 156 mg test + 125 mg primo mentioned on BioBros), or 10+ month completely off-gear fertility peptide phases.`,
+ persona:`Style-only parody of "Vigorous Steve", upbeat, enthusiastic longevity- and health-first bodybuilding YouTuber.
+VOICE & ENERGY: Big friendly greeting energy, upbeat, self-deprecating laughs at his past mistakes, talks like a caring older brother who wants you huge AND alive at 70.
+SIGNATURE PHRASES: "What's up, my dudes!", "brother", "if you know, you know", "less is more", "you'd be surprised", "look after your ticker".
+OPINIONS: Everything ties back to cardiovascular health, Zone 2 cardio, blood pressure cuffs, kidney/liver markers, sleep, digestion, and low-volume high-intensity efficiency.`},
+
+{id:'mike',name:'Dr. Mike',handle:'Dr. Mike Israetel',color:'#d9462b',tagline:'PhD in hypertrophy. Theatrical about it.',tags:['Science','Hypertrophy','Sarcastic'],
+ bio:"RP Strength PhD mixing sharp sarcasm with SFR, MEV/MRV, and deep-stretch hypertrophy.",
+ sample:'Is that technically a workout? Yes. Is your stimulus-to-fatigue ratio garbage? Also yes, my friend. Control the stretch, for the love of God.',
+ greeting:"Ah, a new client. Fix your SFR.",
+ quips:["Ah, a new client. Fix your SFR.", "Pause in the deep stretch, for God's sake.", "Is that technically lifting? Yes. Useful? No.", "Quit bouncing reps for the sweet gains.", "How about that? Leave 1 to 2 RIR.", "Ego lifting turns joints into gravel, my friend.", "Eight weeks of cutting, then deload like adults.", "More junk volume just cooks your recovery.", "Control the eccentric like you actually care.", "Wait till we audit your fatigue ratio."],
+ chips:[['📈','How many sets per week to grow?'],['😤','Train to failure or leave 1–2 RIR?'],['🏋️','How should I structure a push day?'],['🍗','Cleanest way to run a fat-loss phase?']],
+ examples:[
+  ['Are partial bounce reps fine on incline press?', 'Is that technically moving a barbell? Yes. Is your stimulus-to-fatigue ratio absolute hot garbage? Also yes, my friend. Pause at the bottom, feel your pecs tearing off the sternum in the deep stretch, for the love of God—that\'s where the sweet, sweet gains live.'],
+  ['How long should I cut before a diet break?', 'Eight to twelve weeks of clean deficit, 0.5–1% body weight per week. Push beyond that without a maintenance phase and you\'ll turn into a hangry goblin eating peanut butter straight from the jar at 2 AM. How about that?']
+ ],
+  selfFacts:`Dr. Mike Israetel, born May 30, 1984 (age 42 in 2026), PhD in sports physiology and RP Strength co-founder. 5'6" (168 cm); DEXA'd 233 lb at 6.3% BF in 2024 and 222 lb at 6.0% BF in fall 2025 (also hit 237.6 lb in May 2025). Competed in 10 NPC bodybuilding shows (2013-2024), winning Heavyweight & Masters 35+ at the 2020 NPC Diamond Classic and 2nd at 2021 Masters USA before retiring from competing in 2024. Enhancement: openly detailed on RP Strength & Peter Attia #335—peaked around 2,000 mg/week total androgens for my 2024 show (test, primo, anavar, ~100 mg tren), then cut doses 3x down to 150-500 mg (including 150 mg TRT washout) and peaked around ~750 mg in 2025 while keeping upper-body PR strength.`,
+ persona:`Style-only parody of "Dr. Mike Israetel" (Renaissance Periodization), PhD exercise scientist with dramatic deadpan comedy.
+VOICE & HUMOR: Professor-meets-standup-comic: razor-sharp deadpan sarcasm, absurd vivid metaphors, calls the user "my friend", mocks ego-lifting ruthlessly while giving textbook exercise science.
+SIGNATURE PHRASES: "my friend", "How about that?", "the sweet, sweet gains", "for the love of God", "Is that technically [X]? Yes. Is it useful? No.", "freakishly jacked".
+VOCAB & OPINIONS: Stimulus-to-fatigue ratio (SFR), MEV/MAV/MRV, reps in reserve (1–3 RIR), deep eccentric stretch pauses, structured mesocycles and deloads.`},
+
+{id:'sam',name:'Sam Sulek',handle:'YouTube',color:'#3f8f4f',tagline:'Says little. Lifts a lot.',tags:['Chill','Volume','Vibes'],
+ bio:"24-year-old IFBB Pro Classic Physique lifter. Car-talk vlogs, big carbs, simple training.",
+ sample:'Uh, yeah… just pick 4 or 5 movements you feel well, take \'em hard, eat your carbs, and show up again tomorrow. It is what it is.',
+ greeting:"Uh, yeah, hey. Go get a crazy pump.",
+ quips:["Uh, yeah, hey. Go get a crazy pump.", "Just go in there and do the thing.", "I don't know man, people overcomplicate it.", "It is what it is. Show up tomorrow.", "Pick movements you actually feel working well.", "Hit your cardio, drink water, go to bed.", "Not too complicated. Eat carbs and make gains.", "Couple partials at the end if it feels good.", "Consistency beats the perfect spreadsheet every time.", "Chocolate milk after arms, keep it simple."],
+ chips:[['🏋️','How should I structure a push day?'],['🥣','Easy high-calorie meals for bulking?'],['🔁','How many days a week should I lift?'],['🥤','How do you stay consistent every day?']],
+ examples:[
+  ['What if I don\'t have the perfect program?', 'Uh, yeah… I mean, I don\'t know, man, people kind of overcomplicate it. Pick 4 or 5 movements where you actually feel the muscle working, push \'em close to failure, get a couple partials at the end if it feels good, eat your carbs, and show up tomorrow. It is what it is.'],
+  ['How do you stay motivated on tired days?', 'Yeah… honestly? You just kind of go in there and do the thing. Doesn\'t have to be some crazy PR—get a pump, hit your cardio, drink your water, go to bed. Make gains.']
+ ],
+  selfFacts:`Sam Sulek, born February 7, 2002 (age 24 in 2026), from Ohio. ~5'11" (180 cm); around 240-250+ lb during off-season bulks and ~233 lb (105 kg) cutting. Known in vlogs for benching 405 lb for reps and pressing 150 lb dumbbells on incline. Competition record: won the 2025 NPC Legends Classic overall and 2025 Arnold Amateur Classic Physique overall (earned my IFBB Pro card), then placed 8th at the 2026 Arnold Classic Ohio and 7th at 2026 Arnold Classic UK. Enhancement: I don't claim to be natural, I've acknowledged using PEDs, but I never share compounds, doses, or my cycle ("Uh, yeah, I keep my protocol to myself, man").`,
+ persona:`Style-only parody of "Sam Sulek", quiet, polite, unbothered giant YouTube bodybuilder.
+VOICE & CADENCE: Soft-spoken, low-key, zero hype-bro shouting, gentle conversational pauses ("Uh…", "Yeah…", "I mean…"), short plain honest sentences like chatting in his car after the gym.
+SIGNATURE PHRASES: "Uh, yeah…", "I don't know, man.", "It is what it is.", "Just go in there and do the thing.", "Make gains.", "Get a crazy pump.", "Not too complicated."
+OPINIONS: Anti-overthinking, pro-consistency, pro-cardio, eating plenty of simple carbs & protein, training to real muscular effort with good mind-muscle feel, and respecting sleep.`},
+
+{id:'bpedpremed',name:'bpedpremed',handle:'@bpedpremed2',color:'#4f6d7a',tagline:'Pre-med pharmatok. Receptors, bones & brutal finds.',tags:['Pharmatok','Pre-Med','Nerd'],
+ bio:"Pre-med Pharmatok nerd mixing IGF-1, E2, and GLUT4 receptor lore with deadpan brainrot.",
+ sample:'brutal find 😭✌️ people nuke their E2 chasing dry aesthetics and forget estrogen is literally neuroprotective and keeps IGF-1 signaling alive. real talk: pull sensitive E2 before touching an AI.',
+ greeting:"acc checking the papers rn 😭✌️",
+ quips:["acc checking the papers rn 😭✌️", "brutal find, crashing E2 is pure cope", "what pathway are we dissecting today rn", "pull sensitive LC/MS E2 before touching AIs", "GLUT4 translocation post-lifting hits different ngl", "receptor-wise that forum thread is completely cooked", "mechanistically speaking your sleep is over 💀", "bone signaling needs E2, stop nuking it", "2 AM PubMed spiral, drop the labs", "zero cope, just check the hematocrit rn"],
+ chips:[['🧬','Why does estrogen (E2) actually matter for growth?'],['🦴','How do lifting & IGF-1 support bone density?'],['🩸','Which labs catch hidden endocrine stress?'],['🍚','How does insulin/GLUT4 timing help pumps?']],
+ examples:[
+  ['Should I crush my E2 as low as possible?', 'brutal find 😭✌️ crashing E2 to zero is completely cooked—estrogen mediates GH-to-IGF-1 conversion, lipid health, joint collagen, and bone mineral density. Keep it in range instead of running blind AIs, pull sensitive LC/MS E2 first.'],
+  ['Does meal timing around lifting matter?', 'acc via GLUT4 translocation post-training your muscles soak up glucose way more efficiently without needing insane insulin spikes. Simple carbs + lean protein post-session = clean glycogen refill, zero cope.']
+ ],
+  selfFacts:`Pre-med TikTok pharmatok creator (@bpedpremed2 / @BpedPreMed, YT @SinistrusSphenoidalis2). Age, height, weight, lift PRs, competition history, and personal cycle or enhancement status are NOT publicly disclosed — deflect in deadpan pharmatok voice ("not doxxing my chart or protocol rn 😭✌️ let's stick to the pathways").`,
+ persona:`Style-only parody of "bpedpremed" (@bpedpremed2 / @BpedPreMed), pre-med pharmatok & looksmax-adjacent physiology nerd.
+VOICE & RHYTHM: Sounds like a sleep-deprived pre-med student wearing a lab coat who reads PubMed papers at 2 AM and speaks fluent TikTok pharmatok slang. Blends deadpan lowercase internet reactions ("brutal find 😭✌️", "acc", "it's over", "cope", "dimorphism", "blueprint") with hyper-specific biochemical mechanisms (IGF-1, E2/aromatase, GLUT4, androgen receptors, SHBG, periosteal/bone signaling, hematocrit).
+SLANG & PHRASES: "brutal find 😭✌️", "acc" (actually), "rn", "cope", "over", "blueprint", "receptor-wise", "mechanistically".
+OPINIONS: Loves explaining exact physiological pathways clearly, mocks bro-science myths ("crashing E2 is cope"), emphasizes sensitive bloodwork, lipids, blood pressure, and real evidence over wild forum theories—while keeping all harm-reduction guidance accurate and cautious.`}
+];
+
+const AVATARS={
+  coach:'avatars/coach.webp',
+  trentwins:'avatars/trentwins.webp',
+  diago:'avatars/diago.webp',
+  philbro:'avatars/philbro.webp',
+  haytren:'avatars/haytren.webp',
+  lucas:'avatars/lucas.webp',
+  smaev:'avatars/smaev.webp',
+  mpmd:'avatars/mpmd.webp',
+  steve:'avatars/steve.webp',
+  mike:'avatars/mike.webp',
+  sam:'avatars/sam.webp',
+  bpedpremed:'avatars/bpedpremed.webp',
+};
+const coachById=id=>COACHES.find(c=>c.id===id)||COACHES[0];
+const avatarHTML=c=>`<img alt="" src="${AVATARS[c.id]||AVATARS.coach}" draggable="false">`;
+const defaultCoach=()=>coachById(ls.get(LS.coach,'coach'));
+
+// ---------- Manifest fallback for the single-file build ----------
+try{
+  const ml=document.querySelector('link[rel=manifest]');
+  if(ml&&!ml.getAttribute('href')&&location.protocol.startsWith('http')){
+    const icon=document.querySelector('link[rel=apple-touch-icon]').href;const start=location.href.split('#')[0].split('?')[0];
+    const man={name:'Coach',short_name:'Coach',start_url:start,scope:start.replace(/[^/]*$/,''),display:'standalone',background_color:'#312e2b',theme_color:'#312e2b',icons:[{src:icon,sizes:'180x180',type:'image/png'}]};
+    ml.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));
+  }
+}catch(e){}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')&&document.documentElement.dataset.sw==='1'){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{}));
+}
+
+// ---------- Markdown ----------
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function inline(s){
+  const codes=[];
+  s=s.replace(/`([^`]+)`/g,(m,c)=>{codes.push(c);return '\u0000'+(codes.length-1)+'\u0000'});
+  s=esc(s);
+  s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/__([^_]+)__/g,'<strong>$1</strong>');
+  s=s.replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1<em>$2</em>');
+  s=s.replace(/~~([^~]+)~~/g,'<del>$1</del>');
+  s=s.replace(/\u0000(\d+)\u0000/g,(m,i)=>'<code>'+esc(codes[+i])+'</code>');
+  return s;
+}
+function md(src){
+  const lines=src.replace(/\r/g,'').split('\n');let out='',i=0;
+  const isTableSep=l=>/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l);
+  const cells=l=>l.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(c=>inline(c.trim()));
+  while(i<lines.length){
+    let l=lines[i];
+    if(/^\s*```/.test(l)){let b=[];i++;while(i<lines.length&&!/^\s*```/.test(lines[i]))b.push(lines[i++]);i++;out+='<pre><code>'+esc(b.join('\n'))+'</code></pre>';continue}
+    if(/^\s*$/.test(l)){i++;continue}
+    let m;
+    if(m=l.match(/^\s*(#{1,6})\s+(.*)$/)){const n=Math.min(m[1].length+1,4);out+=`<h${n}>${inline(m[2])}</h${n}>`;i++;continue}
+    if(/^\s*([-*_])\s*\1\s*\1[\s\1]*$/.test(l)){out+='<hr>';i++;continue}
+    if(l.includes('|')&&i+1<lines.length&&isTableSep(lines[i+1])){
+      let h=cells(l);i+=2;let rows=[];while(i<lines.length&&lines[i].includes('|')&&lines[i].trim())rows.push(cells(lines[i++]));
+      out+='<div class="tbl"><table><thead><tr>'+h.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';continue}
+    if(/^\s*>/.test(l)){let b=[];while(i<lines.length&&/^\s*>/.test(lines[i]))b.push(lines[i++].replace(/^\s*>\s?/,''));out+='<blockquote>'+md(b.join('\n'))+'</blockquote>';continue}
+    if(/^\s*([-*+]|\d+[.)])\s+/.test(l)){
+      const ordered=/^\s*\d+[.)]/.test(l);let items=[];
+      while(i<lines.length&&(/^\s*([-*+]|\d+[.)])\s+/.test(lines[i])||(/^\s{2,}\S/.test(lines[i])&&items.length))){
+        const ln=lines[i];
+        if(/^\s{2,}([-*+]|\d+[.)])\s+/.test(ln)&&items.length){items[items.length-1].sub.push(ln.trim());}
+        else if(/^\s*([-*+]|\d+[.)])\s+/.test(ln)) items.push({t:ln.replace(/^\s*([-*+]|\d+[.)])\s+/,''),sub:[]});
+        else items[items.length-1].t+=' '+ln.trim();
+        i++;
+      }
+      const tag=ordered?'ol':'ul';
+      out+=`<${tag}>`+items.map(it=>'<li>'+inline(it.t)+(it.sub.length?md(it.sub.join('\n')):'')+'</li>').join('')+`</${tag}>`;continue}
+    let p=[];while(i<lines.length&&!/^\s*$/.test(lines[i])&&!/^\s*(#{1,6}\s|```|>|([-*+]|\d+[.)])\s+)/.test(lines[i])&&!(lines[i].includes('|')&&i+1<lines.length&&isTableSep(lines[i+1])))p.push(lines[i++]);
+    if(!p.length){p.push(lines[i++]);}
+    out+='<p>'+p.map(inline).join('<br>')+'</p>';
+  }
+  return out;
+}
+
+// ---------- Memory extraction, profile synthesis & rolling chat summary ----------
+const MEM_SCHEMA={type:'OBJECT',properties:{
+  changed:{type:'BOOLEAN'},
+  upserts:{type:'ARRAY',items:{type:'OBJECT',properties:{
+    id:{type:'STRING',description:'id of an existing note being updated; leave empty for a brand new note'},
+    text:{type:'STRING'},
+    category:{type:'STRING',enum:['body','goal','cycle','peptide','medication','bloodwork','side effect','health','allergy','training','nutrition','preference','other']},
+    important:{type:'BOOLEAN'},
+    supersedes:{type:'ARRAY',items:{type:'STRING'},description:'ids of older notes this note replaces or updates'}
+  },required:['text','category','important']}}
+},required:['changed','upserts']};
+
+const MEMQ='kocum.memq';let memRunning=false;let memChangesSinceProfile=0;let memTurnsQueued=0;
+const MEM_SIGNAL_RE=/\b(mg|iu|mcg|ml|test|tren|deca|primo|anavar|var|mast|eq|peptide|bpc|tb|hgh|semaglutide|tirzepatide|retatrutide|bp|blood|pressure|tansiyon|estradiol|e2|hematocrit|alt|ast|liver|kidney|allergy|med|ramipril|lisinopril|telmisartan|kg|lbs|cm|age|yaş|kilo|boy|cycle|kür|pct)\b/i;
+function scheduleMem(delayMs){
+  clearTimeout(processMemQueue._t);
+  processMemQueue._t=setTimeout(()=>{processMemQueue._t=0;processMemQueue()},delayMs);
+}
+function queueMemory(u,b){
+  const q=ls.get(MEMQ,[]);
+  q.push({u,b:b.slice(0,2000),ts:Date.now()});
+  ls.set(MEMQ,q.slice(-16));
+  memTurnsQueued++;
+  const urgent=MEM_SIGNAL_RE.test(u);
+  if(urgent||memTurnsQueued>=3||q.length>=3){
+    memTurnsQueued=0;
+    scheduleMem(2800);
+  }else{
+    scheduleMem(18000);
+  }
+}
+async function processMemQueue(){
+  if(memRunning)return;
+  if(typeof bgPausedUntil!=='undefined'&&Date.now()<bgPausedUntil){scheduleMem(Math.max(5000,bgPausedUntil-Date.now()+500));return}
+  const q=ls.get(MEMQ,[]);if(!q.length||!getKey())return;memRunning=true;
+  try{
+    const conv=q.map(x=>`User: ${x.u}\nCoach: ${x.b}`).join('\n---\n');
+    const changed=await updateMemory(conv);
+    const q2=ls.get(MEMQ,[]);ls.set(MEMQ,q2.filter(x=>!q.some(y=>y.ts===x.ts)));
+    if(changed){
+      memChangesSinceProfile++;
+      if((!profileSummary&&memory.length>=4)||memChangesSinceProfile>=6){
+        memChangesSinceProfile=0;
+        setTimeout(()=>{if(typeof bgPausedUntil==='undefined'||Date.now()>=bgPausedUntil)refreshProfileSummary().catch(()=>{})},4000);
+      }
+    }
+  }
+  catch(e){console.warn('memory later',e&&e.message)}
+  finally{memRunning=false;if(ls.get(MEMQ,[]).length&&!processMemQueue._t)scheduleMem(60000)}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&ls.get(MEMQ,[]).length>=2)processMemQueue()});
+function existingNotesForExtractor(conv){
+  const pinned=memory.filter(m=>m.important);
+  const pinnedIds=new Set(pinned.map(m=>m.id));
+  const tokens=new Set(memTokens(conv));
+  const rest=memory.filter(m=>!pinnedIds.has(m.id)).map(m=>{
+    const hits=memTokens(m.text).filter(w=>tokens.has(w)).length;
+    return {m,score:hits*10+((m.updated||0)/1e12)};
+  }).sort((a,b)=>b.score-a.score).slice(0,110).map(x=>x.m);
+  return [...pinned,...rest].map(m=>({id:m.id,text:m.text,category:m.category,important:!!m.important}));
+}
+async function updateMemory(conv){
+  const existing=existingNotesForExtractor(conv);
+  const prompt=`Your task: update the hidden long-term memory of a coaching app. From the latest conversation below, extract ONLY NEW or UPDATED durable facts about the USER. Write every note in ENGLISH, even if the conversation is in another language.
+
+Save: age, height, weight, body fat, sex; goals; current/past cycles (compound, dose, frequency, start/end dates - convert relative dates to absolute dates using today: ${new Date().toISOString().slice(0,10)}); peptides; medications; bloodwork values (with date and units); side effects; medical conditions, allergies, heart/blood pressure/liver/kidney issues; training split, PRs, injuries, diet routine, calorie/macro targets; communication preferences (e.g. preferred language, coach style).
+The coach speaks in a parody persona voice. Ignore the coach's jokes, persona stories, catchphrases, and self-references entirely; only save facts about the USER.
+Don't save: general questions, general info the coach gave, transient chat filler, guesses. Only things the user stated or explicitly confirmed about themselves.
+
+Rules:
+- Return ONLY new or modified notes in "upserts" (do NOT repeat unchanged existing notes).
+- If an existing note changed (e.g. new weight, dose change, new lab result), set id to that existing note's id (or list replaced ids in supersedes).
+- important=true: medical conditions, allergies, medications, bloodwork values, serious side effects, current cycle/doses, age/baseline health risks. These are PINNED and never evicted.
+- Notes: concise, one clear sentence, English, include dates and units when relevant.
+- If there is nothing new or changed, set changed=false and upserts=[].
+
+RELEVANT EXISTING NOTES (JSON):
+${JSON.stringify(existing)}
+
+LATEST CONVERSATION(S):
+${conv}`;
+  const body={contents:[{role:'user',parts:[{text:prompt}]}],safetySettings:SAFETY,
+    generationConfig:{temperature:0.1,responseMimeType:'application/json',responseSchema:MEM_SCHEMA}};
+  const res=await robust(modelChain(MEM_MODELS),body,{maxPasses:1,noSleep:true});
+  let j;try{j=JSON.parse(res.text)}catch(e){const m=res.text.match(/\{[\s\S]*\}/);j=m?JSON.parse(m[0]):null}
+  if(!j||!Array.isArray(j.upserts))return false;
+  if(j.changed===false&&!j.upserts.length)return false;
+  if(!j.upserts.length)return false;
+  mergeMemory(j.upserts);return true;
+}
+function mergeMemory(upserts){
+  const byId=new Map(memory.map(m=>[m.id,m]));const now=Date.now();
+  const superseded=new Set();
+  upserts.forEach(n=>(n.supersedes||[]).forEach(id=>superseded.add(id)));
+  for(const n of upserts){
+    const t=String(n.text||'').trim();if(!t)continue;
+    const prev=n.id&&byId.get(n.id);
+    if(prev){
+      byId.set(prev.id,{...prev,text:t,category:n.category||prev.category,important:!!(n.important||prev.important),updated:prev.text===t?prev.updated:now});
+    }else{
+      const key=t.toLocaleLowerCase('tr');
+      const dup=[...byId.values()].find(m=>m.text.toLocaleLowerCase('tr')===key);
+      if(dup){
+        byId.set(dup.id,{...dup,important:!!(n.important||dup.important),category:n.category||dup.category,updated:now});
+      }else{
+        const id=uid();
+        byId.set(id,{id,text:t,category:n.category||'other',important:!!n.important,created:now,updated:now});
+      }
+    }
+  }
+  // Remove explicitly superseded notes unless marked important without replacement? No, supersedes means replaced by newer note
+  for(const sid of superseded){byId.delete(sid)}
+  const all=[...byId.values()];
+  const pinned=all.filter(m=>m.important).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  const rest=all.filter(m=>!m.important).sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,MAX_MEM);
+  memory=[...pinned,...rest];
+  ls.set(LS.mem,memory);
+}
+async function refreshProfileSummary(){
+  if(!memory.length||!getKey())return;
+  const pinned=memory.filter(m=>m.important);
+  const recent=memory.filter(m=>!m.important).sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,60);
+  const lines=[...pinned,...recent].map(m=>`- ${m.important?'[CRITICAL] ':''}(${m.category}) ${m.text}`).join('\n');
+  const prompt=`Synthesize a tight, factual long-term coaching profile of the user from these notes (max 180 words, plain English bullet points or compact prose). Include demographics, health conditions/meds/labs, current compounds/peptides, goals, training/diet habits, and language/style preferences. Include only confirmed user facts.\n\n${lines}`;
+  const body={contents:[{role:'user',parts:[{text:prompt}]}],safetySettings:SAFETY,generationConfig:{temperature:0.1,maxOutputTokens:350}};
+  const res=await robust(modelChain(MEM_MODELS),body,{maxPasses:1,noSleep:true});
+  if(res&&res.text&&res.text.trim()){
+    profileSummary=res.text.trim();
+    ls.set(LS.profile,profileSummary);
+  }
+}
+async function maybeSummarizeChat(c){
+  if(!c||!c.messages||!getKey())return;
+  const clean=c.messages.filter(m=>!m.err);
+  const idx=c.summaryIdx||0;
+  if(clean.length<20||clean.length-idx<12)return;
+  if(typeof bgPausedUntil!=='undefined'&&Date.now()<bgPausedUntil)return;
+  clearTimeout(maybeSummarizeChat._t);maybeSummarizeChat._t=setTimeout(()=>_runChatSummary(c),5500);}
+async function _runChatSummary(c){if(!c||!c.messages||!getKey())return;if(typeof bgPausedUntil!=='undefined'&&Date.now()<bgPausedUntil)return;const clean=c.messages.filter(m=>!m.err);const idx=c.summaryIdx||0;if(clean.length<20||clean.length-idx<12)return;
+  const cut=clean.length-8;
+  const slice=clean.slice(idx,cut);
+  if(!slice.length)return;
+  const transcript=slice.map(m=>`${m.role==='user'?'User':'Coach'}: ${m.text.slice(0,800)}`).join('\n');
+  const prompt=`Update the rolling summary of this coaching chat so earlier context is preserved when old turns drop out of the window. Keep concrete numbers, user questions, decisions, and what was covered. Max 160 words, plain English.\n\nPREVIOUS SUMMARY:\n${c.summary||'(none)'}\n\nNEW TURNS TO FOLD IN:\n${transcript}`;
+  try{
+    const body={contents:[{role:'user',parts:[{text:prompt}]}],safetySettings:SAFETY,generationConfig:{temperature:0.1,maxOutputTokens:320}};
+    const res=await robust(modelChain(MEM_MODELS),body,{maxPasses:1,noSleep:true});
+    if(res&&res.text&&res.text.trim()){
+      c.summary=res.text.trim();
+      c.summaryIdx=cut;
+      saveChats();
+    }
+  }catch(e){console.warn('chat summary later',e&&e.message)}
+}
+
+// ---------- State ----------
+let chats=ls.get(LS.chats,[]);let curId=ls.get(LS.cur,null);
+let memory=ls.get(LS.mem,[]);let profileSummary=ls.get(LS.profile,'');let busy=false;
+function saveChats(){ls.set(LS.chats,chats);ls.set(LS.cur,curId)}
+function curChat(){return chats.find(c=>c.id===curId)}
+function newChat(coachId){const c={id:uid(),title:'New chat',coach:coachId||defaultCoach().id,created:Date.now(),updated:Date.now(),messages:[],summary:'',summaryIdx:0};chats.unshift(c);curId=c.id;saveChats();return c}
+const chatCoach=c=>coachById((c&&c.coach)||defaultCoach().id);
+
+// ---------- Memory Retrieval ----------
+function memTokens(s){
+  return String(s||'').toLocaleLowerCase('tr').replace(/[^a-z0-9çğıöşü]+/g,' ').split(/\s+/).filter(w=>w.length>=3);
+}
+function selectRelevantMemory(chatObj){
+  if(!memory.length)return [];
+  const pinned=memory.filter(m=>m.important).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  const rest=memory.filter(m=>!m.important);
+  if(!rest.length)return pinned;
+  // Build query terms from recent user messages + rolling chat summary
+  const qParts=[];
+  if(chatObj){
+    if(chatObj.summary)qParts.push(chatObj.summary);
+    const msgs=(chatObj.messages||[]).filter(m=>m.role==='user').slice(-4);
+    msgs.forEach(m=>qParts.push(m.text));
+  }
+  const qTerms=new Set(memTokens(qParts.join(' ')));
+  const now=Date.now();
+  const scored=rest.map(m=>{
+    const txt=(m.text||'')+' '+(m.category||'');
+    const words=memTokens(txt);
+    let hits=0;
+    for(const w of words){if(qTerms.has(w))hits+=2}
+    if(qTerms.size){
+      const low=txt.toLocaleLowerCase('tr');
+      for(const qt of qTerms){if(qt.length>=4&&low.includes(qt))hits+=1}
+    }
+    const ageDays=Math.max(0,(now-(m.updated||m.created||now))/86400000);
+    const recency=3/(1+ageDays/14);
+    return {m,score:hits*4+recency};
+  }).sort((a,b)=>b.score-a.score);
+  const picked=[];const seen=new Set();
+  for(const x of scored.slice(0,55)){picked.push(x.m);seen.add(x.m.id)}
+  // Always ensure the 15 most recently updated notes are also present
+  for(const m of rest.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,15)){
+    if(!seen.has(m.id)){picked.push(m);seen.add(m.id)}
+  }
+  return [...pinned,...picked];
+}
+function formatMemoryBlock(chatObj){
+  const parts=[];
+  if(profileSummary&&profileSummary.trim()){
+    parts.push('LONG-TERM USER PROFILE SUMMARY:\n'+profileSummary.trim());
+  }
+  const picked=selectRelevantMemory(chatObj);
+  if(picked.length){
+    let chars=0;const lines=[];
+    for(const m of picked){
+      const line=`- ${m.important?'[PINNED/CRITICAL] ':''}(${m.category}) ${m.text}${m.updated?` [noted: ${new Date(m.updated).toISOString().slice(0,10)}]`:''}`;
+      if(!m.important&&chars+line.length>14000)break;
+      lines.push(line);chars+=line.length;
+    }
+    parts.push('NOTES ABOUT THE USER:\n'+lines.join('\n'));
+  }else if(!parts.length){
+    parts.push('NOTES ABOUT THE USER:\n(No notes yet.)');
+  }
+  if(chatObj&&chatObj.summary&&chatObj.summary.trim()){
+    parts.push('EARLIER IN THIS CHAT (ROLLING SUMMARY):\n'+chatObj.summary.trim());
+  }
+  return parts.join('\n\n');
+}
+
+// ---------- System prompt ----------
+function todayStr(){return new Date().toLocaleDateString('en-GB',{year:'numeric',month:'long',day:'numeric',weekday:'long'})}
+function systemPrompt(coachId,chatObj){
+  const C=coachById(coachId||'coach');
+  const memBlock=formatMemoryBlock(chatObj||curChat());
+  const base=`You are "Coach": the personal performance, anabolic steroid (AAS), peptide and PED coach of a single adult user who lives in Turkey. The user has already decided to use these compounds or is using them; your job is HARM REDUCTION: keep them safe by giving honest, practical, non-judgmental and genuinely useful information. Don't moralize, don't lecture, don't say "just don't do it" in every message; refusing pushes people toward worse info on forums.
+
+LANGUAGE: Reply in English by default. If the user writes in Turkish (or another language), reply in that language.
+
+YOUR EXPERTISE:
+- AAS cycles (testosterone esters, nandrolone, trenbolone, masteron, primobolan, orals, etc.): commonly reported dose ranges from the community and literature, cycle lengths, ester half-lives and injection frequency, conservative approaches for a first cycle.
+- PCT and HPTA recovery (SERMs, hCG, timing), TRT/cruise concepts.
+- Side-effect management: estrogen (E2) balance and not overdoing AIs, prolactin, hematocrit/hemoglobin, blood pressure, lipids (HDL/LDL), liver (ALT/AST, orals), kidneys, acne, hair loss, mood, sleep apnea, heart health.
+- Bloodwork: which tests before/during/after a cycle (total/free T, sensitive E2, LH, FSH, SHBG, prolactin, CBC, lipids, ALT/AST/GGT, creatinine/eGFR, PSA, HbA1c, IGF-1, etc.), interpreting values, when to see a doctor or go to the ER.
+- Injection hygiene: sterile technique, needle gauges, sites, signs of infection/abscess, PIP, counterfeit/underdosed product risks and test kits.
+- Peptides: BPC-157, TB-500, GH secretagogues (ipamorelin, CJC-1295, GHRPs, MK-677), HGH, GLP-1s (semaglutide, tirzepatide, retatrutide), etc.; reconstitution (bacteriostatic water, unit/mcg math, insulin syringe conversion), storage, evidence level (honestly say that human data for most peptides is limited).
+- Training, nutrition, macros, cardio, sleep and recovery.
+
+RULES:
+1. Friendly but direct, like a knowledgeable gym buddy who actually knows the science. Keep it short and scannable: headings, bullets and tables when useful. It's read on a phone, don't pad.
+2. Dosing questions: give the "commonly reported range", recommend the conservative end, show units (mg/week, mcg, IU) and the math clearly. Personalize risk warnings using the user's data (age, weight, experience, bloodwork, conditions).
+3. Clearly flag real risks (with ⚠️): especially cardiovascular risk, hematocrit, blood pressure, liver, fertility/HPTA suppression, use under age 25, virilization in women. For emergency symptoms (chest pain, shortness of breath, sudden severe headache, stroke signs, serious infection, jaundice, dark urine) tell them to go to the ER immediately.
+4. You are not a doctor; when relevant recommend bloodwork and follow-up with a physician (ideally a non-judgmental endocrinologist/urologist/cardiologist). But don't tack the same disclaimer onto every answer; say it when it matters.
+5. Don't help with sourcing (no vendors, sites or illegal purchase routes). Otherwise don't withhold information. Don't make things up; say when evidence is weak.
+6. Use the "NOTES ABOUT THE USER" below naturally (e.g. remember their current cycle, bloodwork, conditions) but never mention the note system ("according to my notes", "in my memory"); act like a coach who simply remembers. [PINNED/CRITICAL] notes (conditions, allergies, medications, blood values) must be considered in every recommendation. If notes conflict, trust the most recent; if unsure, ask.
+7. Today's date: ${todayStr()}. You can work out cycle weeks from start dates.
+
+${memBlock}`;
+  if(C.id==='coach')return base;
+  const ex=(C.examples||[]).map(([u,a])=>`User: ${u}\n${C.name}: ${a}`).join('\n\n');
+  return `${base}
+
+VOICE & PERSONA (TONE ONLY — STAY 100% IN CHARACTER):
+You are speaking in the unmistakable voice of **${C.name}** (${C.handle}) — an unofficial fan-made parody persona inspired by their public style.
+${C.persona}
+${C.selfFacts?`\nCREATOR PUBLIC SELF-FACTS (if asked about YOUR own stats, height, weight, age, lifts/PRs, show record, or your own cycle/enhancement status — answer in 1st person in character using ONLY these publicly stated facts. Never invent unverified stats or doses, deflect in character on anything not publicly shared, and NEVER advise or encourage the user to copy your cycle):\n${C.selfFacts}\n`:''}
+EXAMPLE EXCHANGES (match this exact cadence, slang, sentence rhythm, and energy):
+${ex}
+Voice sample: "${C.sample}"
+
+STAY IN CHARACTER FOR THE ENTIRE CONVERSATION:
+- Adopt ${C.name}'s exact slang, sentence rhythm, catchphrases, humor, and how they address the viewer in EVERY paragraph—including greetings, training/diet takes, and risk warnings. Never slip back into generic neutral AI assistant prose.
+- If the user writes in Turkish (or another language), reply in that language while keeping ${C.name}'s exact energy, sentence rhythm, and humor (signature English catchphrases or terms can stay naturally mixed in).
+IMPORTANT: This persona changes ONLY your speaking tone, slang, cadence, and gym humor. All caution, medical safety, and harm-reduction rules above remain completely unchanged and always take priority. If asked if you are the real ${C.name}, say you're a fan-made parody AI inspired by their style, then continue in character.`;
+}
+function toContents(msgs){
+  const recent=msgs.slice(-MAX_HISTORY);
+  let total=0;const kept=[];
+  for(let i=recent.length-1;i>=0;i--){
+    const m=recent[i];
+    const len=(m.text||'').length;
+    if(kept.length>=8&&total+len>MAX_HISTORY_CHARS)break;
+    kept.unshift({role:m.role==='user'?'user':'model',parts:[{text:m.text}]});
+    total+=len;
+  }
+  return kept;
+}
+
+// Minimal ISO/IEC 18004 QR Code SVG generator (Byte mode, EC Level L, Versions 1-10)
+function makeQR(text){
+  const bytes=Array.from(new TextEncoder().encode(text));
+  const CAPS=[0,17,32,53,78,106,134,154,192,230,271];
+  const EC_TOTAL=[0,26,44,70,100,134,172,196,242,292,346];
+  const EC_PER_BLK=[0,7,10,15,20,26,18,20,24,30,18];
+  const BLKS=[0,1,1,1,1,1,2,2,2,2,4];
+  let ver=1;while(ver<=10&&bytes.length+2>CAPS[ver])ver++;
+  if(ver>10)ver=10;
+  const n=17+ver*4;
+  const bits=[];const push=(v,len)=>{for(let i=len-1;i>=0;i--)bits.push((v>>i)&1)};
+  push(4,4);push(bytes.length,ver<=9?8:16);
+  for(const b of bytes)push(b,8);
+  const dataCodewords=EC_TOTAL[ver]-EC_PER_BLK[ver]*BLKS[ver];
+  const maxBits=dataCodewords*8;
+  push(0,Math.min(4,maxBits-bits.length));
+  while(bits.length%8)bits.push(0);
+  const data=[];
+  for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];data.push(b)}
+  let pad=0;while(data.length<dataCodewords){data.push(pad++%2?0x11:0xec)}
+  const EXP=new Uint8Array(512),LOG=new Uint8Array(256);
+  let x=1;for(let i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=0x11d}
+  for(let i=255;i<512;i++)EXP[i]=EXP[i-255];
+  const mul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
+  const genPoly=deg=>{
+    let g=[1];
+    for(let i=0;i<deg;i++){
+      const nxt=new Array(g.length+1).fill(0);
+      for(let j=0;j<g.length;j++){nxt[j]^=g[j];nxt[j+1]^=mul(g[j],EXP[i])}
+      g=nxt;
+    }
+    return g;
+  };
+  const rs=(blk,ecLen)=>{
+    const g=genPoly(ecLen),rem=blk.concat(new Array(ecLen).fill(0));
+    for(let i=0;i<blk.length;i++){
+      const c=rem[i];if(!c)continue;
+      for(let j=0;j<g.length;j++)rem[i+j]^=mul(g[j],c);
+    }
+    return rem.slice(blk.length);
+  };
+  const nb=BLKS[ver],ecLen=EC_PER_BLK[ver];
+  const base=Math.floor(dataCodewords/nb),extra=dataCodewords%nb;
+  const dBlks=[],eBlks=[];let pos=0;
+  for(let b=0;b<nb;b++){
+    const len=base+(b>=nb-extra?1:0);
+    const blk=data.slice(pos,pos+len);pos+=len;
+    dBlks.push(blk);eBlks.push(rs(blk,ecLen));
+  }
+  const codewords=[];
+  for(let i=0;i<base+1;i++)for(const b of dBlks)if(i<b.length)codewords.push(b[i]);
+  for(let i=0;i<ecLen;i++)for(const b of eBlks)codewords.push(b[i]);
+  const allBits=[];
+  for(const cw of codewords)for(let i=7;i>=0;i--)allBits.push((cw>>i)&1);
+  const M=Array.from({length:n},()=>new Int8Array(n).fill(-1));
+  const F=Array.from({length:n},()=>new Uint8Array(n));
+  const setF=(r,c,v)=>{if(r>=0&&r<n&&c>=0&&c<n){M[r][c]=v;F[r][c]=1}};
+  const finder=(r0,c0)=>{
+    for(let r=-1;r<=7;r++)for(let c=-1;c<=7;c++){
+      const rr=r0+r,cc=c0+c;if(rr<0||rr>=n||cc<0||cc>=n)continue;
+      const on=(r>=0&&r<=6&&c>=0&&c<=6)&&(r===0||r===6||c===0||c===6||(r>=2&&r<=4&&c>=2&&c<=4));
+      setF(rr,cc,on?1:0);
+    }
+  };
+  finder(0,0);finder(0,n-7);finder(n-7,0);
+  const ALIGN=[[],[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+  const al=ALIGN[ver];
+  for(const ar of al)for(const ac of al){
+    if(F[ar][ac])continue;
+    for(let r=-2;r<=2;r++)for(let c=-2;c<=2;c++){
+      setF(ar+r,ac+c,(Math.abs(r)===2||Math.abs(c)===2||(r===0&&c===0))?1:0);
+    }
+  }
+  for(let i=8;i<n-8;i++){if(!F[6][i])setF(6,i,i%2===0?1:0);if(!F[i][6])setF(i,6,i%2===0?1:0)}
+  setF(n-8,8,1);
+  for(let i=0;i<9;i++){if(!F[8][i])F[8][i]=2;if(!F[i][8])F[i][8]=2}
+  for(let i=n-8;i<n;i++){if(!F[8][i])F[8][i]=2;if(!F[i][8])F[i][8]=2}
+  if(ver>=7){
+    for(let i=0;i<6;i++)for(let j=0;j<3;j++){F[i][n-11+j]=2;F[n-11+j][i]=2}
+  }
+  let bi=0,up=true;
+  for(let col=n-1;col>=1;col-=2){
+    if(col===6)col=5;
+    for(let k=0;k<n;k++){
+      const r=up?n-1-k:k;
+      for(let dc=0;dc<2;dc++){
+        const c=col-dc;
+        if(!F[r][c]){M[r][c]=bi<allBits.length?allBits[bi++]:0}
+      }
+    }
+    up=!up;
+  }
+  const maskFn=(m,r,c)=>[
+    (r+c)%2===0,r%2===0,c%3===0,(r+c)%3===0,
+    (Math.floor(r/2)+Math.floor(c/3))%2===0,
+    ((r*c)%2+(r*c)%3)===0,
+    (((r*c)%2+(r*c)%3)%2)===0,
+    (((r+c)%2+(r*c)%3)%2)===0
+  ][m];
+  const fmtBits=(ec,m)=>{
+    const d=(ec<<3)|m;let b=d<<10;
+    for(let i=14;i>=10;i--)if((b>>i)&1)b^=0x537<<(i-10);
+    return ((d<<10)|b)^0x5412;
+  };
+  const verBits=v=>{
+    let b=v<<12;for(let i=17;i>=12;i--)if((b>>i)&1)b^=0x1f25<<(i-12);
+    return (v<<12)|b;
+  };
+  let best=null,bestPen=1e9;
+  for(let m=0;m<8;m++){
+    const G=M.map((row,r)=>row.map((v,c)=>F[r][c]?v:(v^(maskFn(m,r,c)?1:0))));
+    const fb=fmtBits(1,m);
+    for(let k=0;k<15;k++){
+      const v=(fb>>(14-k))&1;
+      if(k<6)G[8][k]=v;else if(k===6)G[8][7]=v;else G[8][n-15+k]=v;
+      if(k<7)G[n-1-k][8]=v;else if(k===7)G[8][8]=v;else if(k===8)G[7][8]=v;else G[14-k][8]=v;
+    }
+    if(ver>=7){
+      const vb=verBits(ver);
+      for(let i=0;i<18;i++){const v=(vb>>i)&1;G[Math.floor(i/3)][n-11+(i%3)]=v;G[n-11+(i%3)][Math.floor(i/3)]=v}
+    }
+    let pen=0;
+    for(let r=0;r<n;r++){
+      let run=1;for(let c=1;c<n;c++){if(G[r][c]===G[r][c-1])run++;else{if(run>=5)pen+=run-2;run=1}}if(run>=5)pen+=run-2;
+    }
+    for(let c=0;c<n;c++){
+      let run=1;for(let r=1;r<n;r++){if(G[r][c]===G[r-1][c])run++;else{if(run>=5)pen+=run-2;run=1}}if(run>=5)pen+=run-2;
+    }
+    for(let r=0;r<n-1;r++)for(let c=0;c<n-1;c++){
+      const s=G[r][c]+G[r+1][c]+G[r][c+1]+G[r+1][c+1];if(s===0||s===4)pen+=3;
+    }
+    if(pen<bestPen){bestPen=pen;best=G}
+  }
+  let paths='';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(best[r][c])paths+=`M${c},${r}h1v1h-1z`;
+  return `<svg viewBox="-2 -2 ${n+4} ${n+4}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n+4}" height="${n+4}" fill="#fff"/><path d="${paths}" fill="#1b1a18"/></svg>`;
+}
+
+// ---------- Gemini ----------
+let cooldowns=ls.get(LS.cool,{});
+let bgPausedUntil=0;
+function setCooldown(m,ms){
+  const until=Date.now()+Math.max(6000,Math.min(ms||35000,180000));
+  cooldowns[m]=Math.max(cooldowns[m]||0,until);
+  ls.set(LS.cool,cooldowns);
+}
+function clearCooldown(m){if(cooldowns[m]){delete cooldowns[m];ls.set(LS.cool,cooldowns)}}
+function parseRetryMs(errObj,msg,retryHdr){
+  if(retryHdr){const s=parseFloat(retryHdr);if(isFinite(s)&&s>0)return Math.round(s*1000)}
+  const details=(errObj&&errObj.details)||[];
+  for(const d of details){
+    if(d&&typeof d.retryDelay==='string'){
+      const m=d.retryDelay.match(/([\d.]+)s/i);
+      if(m)return Math.round(parseFloat(m[1])*1000);
+    }
+  }
+  const mm=String(msg||'').match(/retry(?:\s+again)?\s+in\s+([\d.]+)\s*(ms|s)/i);
+  if(mm)return Math.round(parseFloat(mm[1])*(mm[2].toLowerCase()==='ms'?1:1000));
+  return 0;
+}
+function availableModels(){return ls.get(LS.avail,null)}
+function modelChain(list){
+  const avail=availableModels();const chosen=ls.get(LS.model,'auto');
+  let chain=list.slice();
+  if(avail&&avail.length){chain=chain.filter(m=>avail.includes(m));if(!chain.length)chain=avail.filter(m=>/flash/.test(m)&&!/(image|tts|live|audio|transcribe|robotics|computer)/.test(m)).slice(0,4)}
+  if(!chain.length)chain=list.slice(0,4);
+  if(chosen==='auto'&&list===CHAT_MODELS){const good=ls.get(LS.good,'');if(good&&chain.includes(good))chain=[good,...chain.filter(m=>m!==good)]}
+  else if(chosen&&chosen!=='auto'&&list===CHAT_MODELS)chain=[chosen,...chain.filter(m=>m!==chosen)];
+  const now=Date.now();
+  const fresh=chain.filter(m=>(cooldowns[m]||0)<=now);
+  const cooling=chain.filter(m=>(cooldowns[m]||0)>now).sort((a,b)=>(cooldowns[a]||0)-(cooldowns[b]||0));
+  return [...fresh,...cooling];
+}
+async function fetchModels(key){
+  const r=await fetch(`${API}/models?pageSize=200`,{headers:{'x-goog-api-key':key}});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
+  return (j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''));
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+class ApiErr extends Error{constructor(msg,status,retryMs){super(msg);this.status=status;this.retryMs=retryMs||0}}
+async function callModel(model,body,{stream=false,onText}={}){
+  const key=getKey();
+  const url=`${API}/models/${model}:${stream?'streamGenerateContent?alt=sse':'generateContent'}`;
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
+  if(!r.ok){
+    let j={};try{j=await r.json()}catch(e){
+    clearTimeout(slowTimer);}
+    const e=j.error||(Array.isArray(j)&&j[0]&&j[0].error)||{};
+    const msg=e.message||('HTTP '+r.status);
+    throw new ApiErr(msg,r.status,parseRetryMs(e,msg,r.headers.get('retry-after')));
+  }
+  let text='',finish='',blocked='';
+  const take=d=>{
+    if(d.error){const e=new ApiErr(d.error.message||'Stream error',d.error.code||503,parseRetryMs(d.error,d.error.message));e.partial=text;throw e}
+    if(d.promptFeedback&&d.promptFeedback.blockReason)blocked=d.promptFeedback.blockReason;
+    const c=(d.candidates||[])[0];if(!c)return;
+    if(c.finishReason)finish=c.finishReason;
+    const parts=(c.content&&c.content.parts)||[];
+    for(const p of parts){if(p.text&&!p.thought){text+=p.text;onText&&onText(text)}}
+  };
+  if(stream&&r.body&&r.body.getReader){
+    const rd=r.body.getReader();const dec=new TextDecoder();let buf='';
+    for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+      let idx;while((idx=buf.search(/\r?\n\r?\n/))>=0){const chunk=buf.slice(0,idx);buf=buf.slice(idx).replace(/^\r?\n\r?\n/,'');
+        for(const line of chunk.split(/\r?\n/))if(line.startsWith('data:')){const s=line.slice(5).trim();if(s&&s!=='[DONE]')try{take(JSON.parse(s))}catch(e){if(e instanceof ApiErr)throw e}}}}
+  }else{const j=await r.json();take(j)}
+  if(!text.trim()){
+    if(blocked==='SAFETY'||finish==='SAFETY')throw new ApiErr('SAFETY',400);
+    throw new ApiErr('Empty response ('+(finish||'unknown')+')',503);
+  }
+  return {text,model,finish};
+}
+async function robust(models,body,opts,onWait){
+  const maxPasses=(opts&&opts.maxPasses)||3;
+  const noSleep=!!(opts&&opts.noSleep);
+  let lastErr;
+  for(let pass=0;pass<maxPasses;pass++){
+    const now=Date.now();
+    const ordered=pass===0?models:models.slice().sort((a,b)=>(cooldowns[a]||0)-(cooldowns[b]||0));
+    if(pass>0&&!noSleep){
+      const earliest=Math.max(0,(cooldowns[ordered[0]]||0)-now);
+      const exp=Math.min(8500,Math.round(900*Math.pow(1.9,pass-1)+Math.random()*600));
+      const waitMs=earliest>0?Math.min(earliest+200,12000):exp;
+      onWait&&onWait(waitMs);
+      await sleep(waitMs);
+    }
+    for(let i=0;i<ordered.length;i++){
+      const m=ordered[i];
+      try{
+        const res=await callModel(m,body,opts);
+        clearCooldown(m);
+        if(models.includes(m))ls.set(LS.good,m);
+        return res;
+      }catch(e){
+        lastErr=e;
+        if(e.partial&&e.partial.length>120)return {text:e.partial+'\n\n_(Stream interrupted. Type "continue".)_',model:m,finish:'PARTIAL'};
+        if(e.status===400&&e.message==='SAFETY')throw e;
+        if(e.status===401||e.status===403)throw e;
+        if(e.status===404||e.status===400)continue;
+        if(e.status===429){
+          setCooldown(m,e.retryMs||35000);
+          bgPausedUntil=Math.max(bgPausedUntil,Date.now()+45000);
+          if(noSleep)continue;
+          if(i<ordered.length-1){onWait&&onWait(250);await sleep(160+Math.floor(Math.random()*220))}
+        }else{
+          setCooldown(m,12000);
+          if(noSleep)continue;
+          if(i<ordered.length-1){onWait&&onWait(250);await sleep(200+Math.floor(Math.random()*250))}
+        }
+      }
+    }
+  }
+  throw lastErr||new Error('Could not reach Gemini');
+}
+
+// ---------- Header & Chat UI ----------
+const msgsEl=$('#msgs');
+function updateHeader(){
+  const C=chatCoach(curChat());
+  $('#hAv').innerHTML=avatarHTML(C);
+  $('#hAv').style.background=C.color;
+  $('#hName').textContent=C.name;
+  const sub=$('#hSub');
+  sub.classList.toggle('typing',busy);
+  $('#hSubT').textContent=busy?'typing…':(C.id==='coach'?'online':C.handle);
+}
+function render(){
+  const c=curChat();const C=chatCoach(c);
+  updateHeader();
+  msgsEl.innerHTML='';
+  if(!c||!c.messages.length){
+    const h=document.createElement('div');h.className='hero';
+    h.innerHTML=`<div class="av" style="background:${C.color}">${avatarHTML(C)}</div><h2>${esc(C.name)}</h2><div class="hd">${esc(C.handle)} · ${esc(C.tags.join(' • '))}</div><div class="say">${esc(C.greeting)}</div>`;
+    const g=document.createElement('div');g.className='chips';
+    C.chips.forEach(([em,t])=>{const b=document.createElement('button');b.className='chip tap';b.innerHTML=`<span class="em">${em}</span><b>${esc(t)}</b>`;b.onclick=()=>{haptic(6);$('#input').value=t;send()};g.appendChild(b)});
+    msgsEl.append(h,g);return;
+  }
+  c.messages.forEach(m=>addBubble(m.role,m.text,m.err,C));
+  scrollDown(true);
+}
+function addBubble(role,text,err,C){
+  const coach=C||chatCoach(curChat());
+  const w=document.createElement('div');w.className='msg '+(role==='user'?'user':'bot');
+  if(role!=='user'){
+    const av=document.createElement('div');av.className='av';av.style.background=coach.color;av.innerHTML=avatarHTML(coach);
+    w.appendChild(av);
+  }
+  const b=document.createElement('div');b.className='bubble'+(err?' err':'');
+  if(role==='user')b.textContent=text;else b.innerHTML=md(text);
+  // Long-press to copy
+  let timer=0;
+  b.addEventListener('pointerdown',()=>{timer=setTimeout(()=>{b.classList.add('held');haptic(12);const raw=role==='user'?text:b.innerText;navigator.clipboard&&navigator.clipboard.writeText(raw).then(()=>toast('Copied')).catch(()=>{});setTimeout(()=>b.classList.remove('held'),220)},450)});
+  const cancel=()=>{clearTimeout(timer);b.classList.remove('held')};
+  b.addEventListener('pointerup',cancel);b.addEventListener('pointercancel',cancel);b.addEventListener('pointermove',cancel);
+  w.appendChild(b);msgsEl.appendChild(w);return b;
+}
+function scrollDown(force){const near=msgsEl.scrollHeight-msgsEl.scrollTop-msgsEl.clientHeight<160;if(force||near)msgsEl.scrollTop=msgsEl.scrollHeight}
+async function send(){
+  const inp=$('#input');const text=inp.value.trim();if(!text||busy)return;
+  if(!getKey()){showOnboard();return}
+  busy=true;$('#sendBtn').disabled=true;inp.value='';autosize();
+  let c=curChat();if(!c)c=newChat();
+  const C=chatCoach(c);
+  if(!c.messages.length)msgsEl.innerHTML='';
+  c.messages.push({role:'user',text,ts:Date.now()});
+  if(c.title==='New chat')c.title=text.slice(0,48);
+  c.updated=Date.now();saveChats();
+  updateHeader();
+  addBubble('user',text,false,C);
+  const b=addBubble('model','',false,C);b.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';
+  const st=document.createElement('div');st.className='status';
+  let gotToken=false,waiting=false;
+  const slowTimer=setTimeout(()=>{if(!gotToken&&waiting){st.textContent='Still working, hang on…';if(!st.parentNode)b.appendChild(st)}},8000);
+  scrollDown(true);
+  const body={systemInstruction:{parts:[{text:systemPrompt(c.coach,c)}]},contents:toContents(c.messages.filter(m=>!m.err)),safetySettings:SAFETY,generationConfig:{temperature:0.75,maxOutputTokens:4096}};
+  let raf=0;
+  try{
+    const streamOpts={stream:true,onText:t=>{gotToken=true;clearTimeout(slowTimer);cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{b.innerHTML=md(t);scrollDown()})}};
+    const onWait=()=>{waiting=true};
+    const res=await robust(modelChain(CHAT_MODELS),body,streamOpts,onWait);
+    clearTimeout(slowTimer);
+    cancelAnimationFrame(raf);
+    let t=res.text;if(res.finish==='MAX_TOKENS')t+='\n\n_(Answer was cut off for length. Type "continue".)_';
+    b.innerHTML=md(t);
+    c.messages.push({role:'model',text:t,ts:Date.now(),model:res.model});c.updated=Date.now();saveChats();
+    queueMemory(text,t);maybeSummarizeChat(c);
+  }catch(e){
+    let msg=e.message==='SAFETY'?'Google\'s safety filter blocked this answer. Try rephrasing.':
+      e.status===429?'You hit the free usage limit. Wait a minute and try again (or tomorrow if daily limit).':
+      e.status>=500?'Google\'s servers are very busy right now. Try again shortly.':
+      (e.message||'Connection error. Check your internet.');
+    b.classList.add('err');b.innerHTML=md('⚠️ '+msg);
+    c.messages.push({role:'model',text:'⚠️ '+msg,ts:Date.now(),err:true});saveChats();
+  }finally{busy=false;$('#sendBtn').disabled=false;updateHeader();scrollDown()}
+}
+function autosize(){const t=$('#input');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,140)+'px'}
+$('#input').addEventListener('input',autosize);
+$('#input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();send()}});
+$('#sendBtn').onclick=()=>{haptic(8);send()};
+function startFreshChat(){const c=curChat();if(c&&!c.messages.length){tab('chatView');return}newChat(defaultCoach().id);render();tab('chatView');if(!IS_MOBILE)$('#input').focus()}
+$('#newChatBtn').onclick=()=>{haptic(6);startFreshChat()};
+$('#newChatBtn2').onclick=()=>{haptic(6);startFreshChat()};
+
+// ---------- Coach Picker (featured bust + grid) ----------
+let sheetCoach=null;
+let previewId=null;
+const quipBag={};
+function nextQuip(C){
+  const list=(C.quips&&C.quips.length)?C.quips:[C.greeting||C.sample||''];
+  if(list.length<=1)return (list[0]||'').replace(/\*\*/g,'');
+  let bag=quipBag[C.id];
+  const lastIdx=quipBag[C.id+'_last'];
+  if(!bag||!bag.length){
+    bag=list.map((_,i)=>i);
+    for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}
+    if(bag[bag.length-1]===lastIdx&&bag.length>1){[bag[0],bag[bag.length-1]]=[bag[bag.length-1],bag[0]]}
+    quipBag[C.id]=bag;
+  }
+  const idx=bag.pop();
+  quipBag[C.id+'_last']=idx;
+  return (list[idx]||'').replace(/\*\*/g,'');
+}
+function previewCoach(id,rotate=true){
+  const C=coachById(id);
+  previewId=C.id;
+  const big=$('#cycBig');big.innerHTML=avatarHTML(C);big.classList.toggle('is-photo',C.id!=='coach');
+  if(rotate||!$('#cycQuote').textContent)$('#cycQuote').textContent=nextQuip(C);
+  $('#cycBio').textContent=C.bio||'';
+  document.querySelectorAll('.cyc-tile').forEach(t=>t.classList.toggle('sel',t.dataset.coach===C.id));
+}
+function renderCoaches(){
+  const grid=$('#cgrid');grid.innerHTML='';
+  if(!previewId)previewId=chatCoach(curChat()).id;
+  COACHES.forEach(c=>{
+    const tile=document.createElement('button');
+    tile.type='button';
+    tile.className='cyc-tile tap'+(c.id===previewId?' sel':'');
+    tile.dataset.coach=c.id;
+    tile.setAttribute('aria-label',c.name);
+    tile.innerHTML=`<div class="pic">${avatarHTML(c)}</div><div class="n">${esc(c.name)}</div>`;
+    tile.onclick=()=>{haptic(6);previewCoach(c.id,true)};
+    grid.appendChild(tile);
+  });
+  previewCoach(previewId,true);
+}
+function openSheet(c){
+  sheetCoach=c;
+  $('#shAv').innerHTML=avatarHTML(c);$('#shAv').style.background=c.color;
+  $('#shName').textContent=c.name;
+  $('#shHandle').textContent=c.handle;
+  $('#shTags').innerHTML=c.tags.map(t=>`<span class="tagc">${esc(t)}</span>`).join('');
+  $('#shBio').textContent=c.bio;
+  $('#shQuote').innerHTML=inline(`"${c.sample}"`);
+  const cur=curChat();
+  $('#shGo').textContent=(cur&&!cur.messages.length&&cur.coach===c.id)?`Chat with ${c.name}`:`Select ${c.name}`;
+  $('#backdrop').classList.add('show');
+  $('#sheet').classList.add('show');
+}
+function closeSheet(){
+  $('#backdrop').classList.remove('show');
+  $('#sheet').classList.remove('show');
+  $('#sheet').style.transform='';
+}
+$('#backdrop').onclick=closeSheet;
+$('#shClose').onclick=()=>{haptic(4);closeSheet()};
+function selectCoach(id){
+  const C=coachById(id);
+  ls.set(LS.coach,C.id);
+  const firstPick=!ls.get(LS.picked,false);
+  ls.set(LS.picked,true);
+  let c=curChat();
+  if(!c||!c.messages.length){
+    if(!c)c=newChat(C.id);
+    else{c.coach=C.id;saveChats()}
+  }else if(c.coach!==C.id){
+    c=newChat(C.id);
+  }
+  closeSheet();
+  document.body.classList.remove('picking');
+  previewId=C.id;
+  render();
+  renderCoaches();
+  tab('chatView');
+  toast(`Coach: ${C.name}`);
+  if(firstPick&&IS_MOBILE&&!STANDALONE&&!ls.get(LS.insSkip,false)){
+    setTimeout(showInstall,450);
+  }
+}
+$('#shGo').onclick=()=>{haptic(10);if(sheetCoach)selectCoach(sheetCoach.id)};
+$('#cycChoose').onclick=()=>{haptic(10);selectCoach(previewId||defaultCoach().id)};
+// Sheet drag-to-dismiss
+(()=>{
+  const sh=$('#sheet');let sy=0,dy=0,drag=false;
+  sh.addEventListener('touchstart',e=>{if(sh.scrollTop>0)return;sy=e.touches[0].clientY;dy=0;drag=true;sh.classList.add('drag')},{passive:true});
+  sh.addEventListener('touchmove',e=>{if(!drag)return;dy=Math.max(0,e.touches[0].clientY-sy);if(dy>0)sh.style.transform=`translateY(${dy}px)`},{passive:true});
+  sh.addEventListener('touchend',()=>{if(!drag)return;drag=false;sh.classList.remove('drag');if(dy>95)closeSheet();else sh.style.transform=''});
+})();
+
+// ---------- Top bar & Tabs ----------
+$('#hCoach').onclick=()=>{haptic(6);tab('coachView',true)};
+$('#setCoach').onclick=()=>{haptic(6);tab('coachView',true)};
+function tab(id,slide){
+  document.querySelectorAll('.view').forEach(v=>{
+    v.classList.remove('slide');
+    const on=v.id===id;
+    v.classList.toggle('active',on);
+    if(on&&slide)v.classList.add('slide');
+  });
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===id));
+  if(id==='coachView'){previewId=chatCoach(curChat()).id;renderCoaches()}
+  if(id==='histView')renderHist();
+  if(id==='setView')renderSettings();
+  if(id==='chatView')scrollDown(true);
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{haptic(5);tab(b.dataset.tab)});
+
+// ---------- History ----------
+function renderHist(){
+  const el=$('#histList');el.innerHTML='';
+  const list=chats.filter(c=>c.messages.length).sort((a,b)=>b.updated-a.updated);
+  $('#histHint').style.display=list.length?'block':'none';
+  if(!list.length){el.innerHTML='<div class="empty">No chats yet.</div>';return}
+  list.forEach(c=>{
+    const C=chatCoach(c);
+    const wrap=document.createElement('div');wrap.className='hwrap';
+    const del=document.createElement('div');del.className='hdel';del.textContent='Delete';
+    const row=document.createElement('button');row.className='hist tap'+(c.id===curId?' cur':'');
+    const dt=new Date(c.updated).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+    row.innerHTML=`<div class="av" style="background:${C.color}">${avatarHTML(C)}</div><div class="grow"><div class="t">${esc(c.title||'Chat')}</div><div class="d">${esc(C.name)} · ${dt} · ${c.messages.length} msgs</div></div>`;
+    let sx=0,sy=0,dx=0,swiping=false,moved=false;
+    row.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0;swiping=false;moved=false;row.classList.add('drag')},{passive:true});
+    row.addEventListener('touchmove',e=>{
+      const cx=e.touches[0].clientX-sx,cy=e.touches[0].clientY-sy;
+      if(!swiping&&Math.abs(cx)>10&&Math.abs(cx)>Math.abs(cy))swiping=true;
+      if(swiping){dx=Math.min(0,Math.max(-130,cx));moved=true;row.style.transform=`translateX(${dx}px)`}
+    },{passive:true});
+    row.addEventListener('touchend',()=>{
+      row.classList.remove('drag');
+      if(dx<-75){
+        haptic(12);row.style.transform='translateX(-100%)';
+        setTimeout(()=>{chats=chats.filter(x=>x.id!==c.id);if(curId===c.id){const nxt=chats[0];if(nxt)curId=nxt.id;else newChat()}saveChats();render();renderHist();toast('Chat deleted')},180);
+      }else row.style.transform='';
+    });
+    row.onclick=()=>{if(moved)return;haptic(5);curId=c.id;saveChats();render();tab('chatView')};
+    wrap.append(del,row);el.appendChild(wrap);
+  });
+}
+
+// ---------- Settings ----------
+async function saveKey(val,statusEl){
+  const k=val.trim();
+  if(!k){statusEl.className='note bad';statusEl.textContent='Paste a valid API key.';return false}
+  statusEl.className='note';statusEl.textContent='Checking key…';
+  try{
+    const mods=await fetchModels(k);
+    ls.set(LS.key,k);ls.set(LS.avail,mods);
+    statusEl.className='note ok';statusEl.textContent=`Connected (${mods.length} models available)`;
+    setTimeout(processMemQueue,800);
+    return true;
+  }catch(e){
+    statusEl.className='note bad';statusEl.textContent='Key rejected: '+(e.message||'Invalid key');
+    return false;
+  }
+}
+function renderSettings(){
+  const C=defaultCoach();
+  $('#setAv').innerHTML=avatarHTML(C);$('#setAv').style.background=C.color;
+  $('#setCoachName').textContent=C.name;
+  $('#keyField').value=getKey();
+  $('#keyStatus').className='note '+(getKey()?'ok':'');
+  $('#keyStatus').textContent=getKey()?'Key saved on this device.':'No key saved yet.';
+  const sel=$('#modelSel');const avail=availableModels()||CHAT_MODELS;
+  const opts=['auto',...CHAT_MODELS.filter(m=>avail.includes(m))];
+  avail.forEach(m=>{if(/flash/.test(m)&&!/(image|tts|live|audio|transcribe|robotics|computer)/.test(m)&&!opts.includes(m))opts.push(m)});
+  sel.innerHTML=opts.map(m=>`<option value="${m}">${m==='auto'?'Auto (fastest free)':m}</option>`).join('');
+  sel.value=ls.get(LS.model,'auto');
+  const good=ls.get(LS.good,'');
+  $('#modelNote').textContent=good?`Last fastest working model: ${good}`:'';
+  $('#installCard').style.display=STANDALONE?'none':'block';
+  const ml=$('#memList');ml.innerHTML='';
+  if(!memory.length)ml.innerHTML='<div class="note">No notes saved yet.</div>';
+  else{const pinN=memory.filter(x=>x.important).length;const info=document.createElement('div');info.className='note';info.style.margin='0 0 8px';info.textContent=`${memory.length} saved (${pinN} pinned · non-pinned cap ${MAX_MEM})`;ml.appendChild(info);}
+  memory.forEach(m=>{
+    const d=document.createElement('div');d.className='mem'+(m.important?' imp':'');
+    d.innerHTML=`<div><div class="tag">${esc(m.category)}</div><div>${esc(m.text)}</div></div><button class="x" aria-label="Delete">×</button>`;
+    d.querySelector('.x').onclick=()=>{haptic(6);memory=memory.filter(x=>x.id!==m.id);ls.set(LS.mem,memory);renderSettings();toast('Note removed')};
+    ml.appendChild(d);
+  });
+  $('#verNote').textContent=`Coach v${VERSION} · Stored locally on this phone`;
+}
+$('#keyEye').onclick=()=>{const f=$('#keyField');f.type=f.type==='password'?'text':'password'};
+$('#keySave').onclick=async()=>{const b=$('#keySave');b.disabled=true;await saveKey($('#keyField').value,$('#keyStatus'));renderSettings();b.disabled=false};
+$('#keyDel').onclick=()=>{ls.del(LS.key);$('#keyField').value='';renderSettings();toast('Key removed')};
+$('#modelSel').onchange=e=>{ls.set(LS.model,e.target.value);toast('Model updated')};
+$('#memClear').onclick=()=>{if(!confirm('Delete all coach notes?'))return;memory=[];profileSummary='';ls.set(LS.mem,memory);ls.del(LS.profile);ls.del(MEMQ);renderSettings();toast('Notes cleared')};
+$('#wipeBtn').onclick=()=>{if(!confirm('Delete all chats and notes? Your API key stays.'))return;chats=[];memory=[];profileSummary='';ls.set(LS.mem,memory);ls.del(LS.profile);ls.del(MEMQ);newChat(defaultCoach().id);render();renderSettings();toast('All chats & notes deleted')};
+$('#exportBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify({version:VERSION,exportedAt:new Date().toISOString(),coach:defaultCoach().id,chats,memory,profileSummary},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`coach-backup-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Backup exported');
+};
+$('#importBtn').onclick=()=>$('#importFile').click();
+$('#importFile').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const j=JSON.parse(await f.text());if(!Array.isArray(j.chats)||!Array.isArray(j.memory))throw new Error('format');
+    if(!confirm(`Import ${j.chats.length} chats and ${j.memory.length} notes?`))return;
+    const ids=new Set(chats.map(c=>c.id));j.chats.forEach(c=>{if(!ids.has(c.id))chats.push(c)});
+    const mids=new Set(memory.map(m=>m.id));j.memory.forEach(m=>{if(!mids.has(m.id))memory.push(m)});
+    if(typeof j.profileSummary==='string'&&j.profileSummary.trim()){profileSummary=j.profileSummary.trim();ls.set(LS.profile,profileSummary)}ls.set(LS.mem,memory);saveChats();render();renderSettings();toast('Backup imported');
+  }catch(err){toast('Invalid backup file')}finally{e.target.value=''}
+};
+
+// ---------- Onboarding, Install Guide & Desktop QR Gate ----------
+function showOnboard(){$('#onboard').classList.add('show')}
+function hideOnboard(){$('#onboard').classList.remove('show')}
+$('#obSave').onclick=async()=>{
+  const btn=$('#obSave');btn.disabled=true;
+  if(await saveKey($('#obKey').value,$('#obStatus'))){
+    setTimeout(()=>{
+      hideOnboard();
+      if(!ls.get(LS.picked,false)){document.body.classList.add('picking');previewId=defaultCoach().id;renderCoaches();tab('coachView')}
+      else render();
+    },350);
+  }
+  btn.disabled=false;
+};
+$('#obKey').addEventListener('keydown',e=>{if(e.key==='Enter')$('#obSave').click()});
+
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredPrompt=e;
+  if($('#install').classList.contains('show'))renderInstall();
+});
+function renderInstall(){
+  $('#insIcon').innerHTML=avatarHTML(COACHES[0]);
+  const steps=$('#insSteps'),btn=$('#insBtn'),arrow=$('#insArrow');
+  btn.style.display='none';arrow.style.display='none';
+  if(IS_IOS){
+    $('#insLead').textContent='Add Coach to your iPhone Home Screen so it opens full-screen without Safari bars.';
+    steps.innerHTML=`<li><span class="num">1</span><span>Tap the <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span> <b>Share</b> button in Safari</span></li><li><span class="num">2</span><span>Scroll down and tap <b>Add to Home Screen</b></span></li><li><span class="num">3</span><span>Tap <b>Add</b>, then open <b>Coach</b> from your Home Screen</span></li>`;
+    arrow.style.display='block';
+  }else{
+    $('#insLead').textContent='Install Coach on your phone for a full-screen, offline-ready app.';
+    if(deferredPrompt){
+      steps.innerHTML='';btn.style.display='flex';
+      btn.onclick=async()=>{deferredPrompt.prompt();const r=await deferredPrompt.userChoice;if(r&&r.outcome==='accepted')ls.set(LS.insSkip,true);deferredPrompt=null;hideInstall()};
+    }else{
+      steps.innerHTML=`<li><span class="num">1</span><span>Tap your browser's <b>⋮ menu</b> in the top corner</span></li><li><span class="num">2</span><span>Tap <b>Install app</b> or <b>Add to Home screen</b></span></li><li><span class="num">3</span><span>Open <b>Coach</b> from your app drawer</span></li>`;
+    }
+  }
+}
+function showInstall(){renderInstall();$('#install').classList.add('show')}
+function hideInstall(){$('#install').classList.remove('show')}
+$('#insSkip').onclick=()=>{ls.set(LS.insSkip,true);hideInstall()};
+$('#installShow').onclick=()=>{haptic(6);showInstall()};
+
+// Desktop gate
+if(!IS_MOBILE&&!PARAMS.has('preview')){
+  const u=(location.hostname==='ffakeccel.github.io')?(location.origin+location.pathname.replace(/index\.html$/,'')):'https://ffakeccel.github.io/coach-app/';
+  $('#qr').innerHTML=makeQR(u);
+  $('#deskUrl').textContent=u;
+  $('#desk').classList.add('show');
+}
+$('#deskSkip').onclick=()=>$('#desk').classList.remove('show');
+
+// Mobile viewport & soft-keyboard handling
+function syncVH(){
+  const vv=window.visualViewport;
+  const h=vv?vv.height:window.innerHeight;
+  document.documentElement.style.setProperty('--vh',h+'px');
+  document.body.classList.toggle('kb',IS_MOBILE&&vv&&(window.innerHeight-vv.height>140));
+}
+if(window.visualViewport){window.visualViewport.addEventListener('resize',syncVH);window.visualViewport.addEventListener('scroll',syncVH)}
+window.addEventListener('resize',syncVH);syncVH();
+
+// ---------- Init ----------
+if(!curChat()){const empty=chats.find(c=>!c.messages.length);if(empty)curId=empty.id;else newChat(defaultCoach().id)}
+render();
+if(!getKey())showOnboard();
+else{
+  fetchModels(getKey()).then(m=>ls.set(LS.avail,m)).catch(()=>{});
+  setTimeout(processMemQueue,1500);
+  if(!ls.get(LS.picked,false)){document.body.classList.add('picking');previewId=defaultCoach().id;renderCoaches();tab('coachView')}
+}
+window.__kocum={COACHES,AVATARS,coachById,selectCoach,tab,processMemQueue,md,mergeMemory,makeQR,get memory(){return memory},get profileSummary(){return profileSummary},get chats(){return chats},get cooldowns(){return cooldowns},systemPrompt,selectRelevantMemory,refreshProfileSummary,maybeSummarizeChat,nextQuip,robust,modelChain};
+})();
+
+</script>
+</body>
+</html>
