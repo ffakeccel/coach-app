@@ -116,6 +116,50 @@ async function robust(models,body,opts,onWait){
   throw lastErr||new Error('Could not reach Gemini');
 }
 
+// ---------- Inline SVG Icons ----------
+const ICONS={
+  lift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>',
+  labs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>',
+  food:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>',
+  sleep:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+  arm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a3 3 0 0 0-3-3H9l-3 7 4 4h7a3 3 0 0 0 3-3V8z"/><path d="M6 12v7"/></svg>',
+  heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.42 4.58a5.4 5.4 0 0 0-7.65 0l-.77.78-.77-.78a5.4 5.4 0 0 0-7.65 0C1.46 6.7 1.33 10.28 4 13l8 8 8-8c2.67-2.72 2.54-6.3.42-8.42z"/></svg>',
+  warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+  dna:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15c6.667-6 13.333 0 20-6M9 22c1.798-1.998 2.518-3.995 2.807-5.993M15 2c-1.798 1.998-2.518 3.995-2.807 5.993M17 6l-2.5-2.5M14 8l-1-1M7 18l2.5 2.5M3.5 14.5l.5.5M20 9l.5.5M6.5 12.5l1 1M16.5 10.5l1 1M10 16l1.5 1.5"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+  eyeOff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+  bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
+  flame:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+  target:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>',
+  repeat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+  chatEmpty:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>'
+};
+const svgIcon=k=>ICONS[k]||ICONS.lift;
+
+// ---------- Native Confirm Sheet & Offline Status ----------
+function askConfirm(title,msg,okLabel='Confirm',danger=true){
+  return new Promise(res=>{
+    $('#cfTitle').textContent=title;
+    $('#cfMsg').textContent=msg;
+    const ok=$('#cfOk');ok.textContent=okLabel;ok.className='btn tap '+(danger?'red':'green');
+    const close=v=>{$('#cfBackdrop').classList.remove('show');$('#cfModal').classList.remove('show');res(v)};
+    ok.onclick=()=>{haptic(10);close(true)};
+    $('#cfCancel').onclick=()=>{haptic(4);close(false)};
+    $('#cfBackdrop').onclick=()=>close(false);
+    $('#cfBackdrop').classList.add('show');$('#cfModal').classList.add('show');
+  });
+}
+function syncOnline(){
+  const on=navigator.onLine!==false;
+  $('#offlineBar').classList.toggle('show',!on);
+  updateHeader();
+}
+window.addEventListener('online',syncOnline);
+window.addEventListener('offline',syncOnline);
+
 // ---------- Header & Chat UI ----------
 const msgsEl=$('#msgs');
 function updateHeader(){
@@ -125,7 +169,7 @@ function updateHeader(){
   $('#hName').textContent=C.name;
   const sub=$('#hSub');
   sub.classList.toggle('typing',busy);
-  $('#hSubT').textContent=busy?'typing…':(C.id==='coach'?'online':C.handle);
+  const on=navigator.onLine!==false;$('#hSubT').textContent=busy?'typing…':(!on?'offline':(C.id==='coach'?'online':C.handle));
 }
 function render(){
   const c=curChat();const C=chatCoach(c);
@@ -135,7 +179,7 @@ function render(){
     const h=document.createElement('div');h.className='hero';
     h.innerHTML=`<div class="av" style="background:${C.color}">${avatarHTML(C)}</div><h2>${esc(C.name)}</h2><div class="hd">${esc(C.handle)} · ${esc(C.tags.join(' • '))}</div><div class="say">${esc(C.greeting)}</div>`;
     const g=document.createElement('div');g.className='chips';
-    C.chips.forEach(([em,t])=>{const b=document.createElement('button');b.className='chip tap';b.innerHTML=`<span class="em">${em}</span><b>${esc(t)}</b>`;b.onclick=()=>{haptic(6);$('#input').value=t;send()};g.appendChild(b)});
+    C.chips.forEach(([ic,t])=>{const b=document.createElement('button');b.className='chip tap';b.innerHTML=`<span class="ic">${svgIcon(ic)}</span><b>${esc(t)}</b>`;b.onclick=()=>{haptic(6);$('#input').value=t;send()};g.appendChild(b)});
     msgsEl.append(h,g);return;
   }
   c.messages.forEach(m=>addBubble(m.role,m.text,m.err,C));
@@ -149,7 +193,7 @@ function addBubble(role,text,err,C){
     w.appendChild(av);
   }
   const b=document.createElement('div');b.className='bubble'+(err?' err':'');
-  if(role==='user')b.textContent=text;else b.innerHTML=md(text);
+  if(role==='user')b.textContent=text;else if(err)b.innerHTML=`<div class="err-line">${svgIcon('warn')}<span>${esc(text.replace(/^⚠️\s*/,''))}</span></div>`;else b.innerHTML=md(text);
   // Long-press to copy
   let timer=0;
   b.addEventListener('pointerdown',()=>{timer=setTimeout(()=>{b.classList.add('held');haptic(12);const raw=role==='user'?text:b.innerText;navigator.clipboard&&navigator.clipboard.writeText(raw).then(()=>toast('Copied')).catch(()=>{});setTimeout(()=>b.classList.remove('held'),220)},450)});
@@ -161,6 +205,7 @@ function scrollDown(force){const near=msgsEl.scrollHeight-msgsEl.scrollTop-msgsE
 async function send(){
   const inp=$('#input');const text=inp.value.trim();if(!text||busy)return;
   if(!getKey()){showOnboard();return}
+  if(navigator.onLine===false){toast('You are offline');return}
   busy=true;$('#sendBtn').disabled=true;inp.value='';autosize();
   let c=curChat();if(!c)c=newChat();
   const C=chatCoach(c);
@@ -170,7 +215,7 @@ async function send(){
   c.updated=Date.now();saveChats();
   updateHeader();
   addBubble('user',text,false,C);
-  const b=addBubble('model','',false,C);b.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';
+  const b=addBubble('model','',false,C);b.innerHTML='<span class="typing"><i></i><i></i><i></i></span><div class="skel" style="width:130px;margin-top:6px"></div>';
   const st=document.createElement('div');st.className='status';
   let gotToken=false,waiting=false;
   const slowTimer=setTimeout(()=>{if(!gotToken&&waiting){st.textContent='Still working, hang on…';if(!st.parentNode)b.appendChild(st)}},8000);
@@ -192,8 +237,8 @@ async function send(){
       e.status===429?'You hit the free usage limit. Wait a minute and try again (or tomorrow if daily limit).':
       e.status>=500?'Google\'s servers are very busy right now. Try again shortly.':
       (e.message||'Connection error. Check your internet.');
-    b.classList.add('err');b.innerHTML=md('⚠️ '+msg);
-    c.messages.push({role:'model',text:'⚠️ '+msg,ts:Date.now(),err:true});saveChats();
+    b.classList.add('err');b.innerHTML=`<div class="err-line">${svgIcon('warn')}<span>${esc(msg)}</span></div>`;
+    c.messages.push({role:'model',text:msg,ts:Date.now(),err:true});saveChats();
   }finally{busy=false;$('#sendBtn').disabled=false;updateHeader();scrollDown()}
 }
 function autosize(){const t=$('#input');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,140)+'px'}
@@ -322,7 +367,7 @@ function renderHist(){
   const el=$('#histList');el.innerHTML='';
   const list=chats.filter(c=>c.messages.length).sort((a,b)=>b.updated-a.updated);
   $('#histHint').style.display=list.length?'block':'none';
-  if(!list.length){el.innerHTML='<div class="empty">No chats yet.</div>';return}
+  if(!list.length){el.innerHTML=`<div class="empty-state"><div class="empty-ic">${svgIcon('chatEmpty')}</div><h3>No conversations yet</h3><p>Pick a coach to start a training, bloodwork, or cycle check-in.</p><button class="btn green tap" id="emptyGo">Choose a Coach</button></div>`;el.querySelector('#emptyGo').onclick=()=>{haptic(6);tab('coachView',true)};return}
   list.forEach(c=>{
     const C=chatCoach(c);
     const wrap=document.createElement('div');wrap.className='hwrap';
@@ -353,7 +398,7 @@ function renderHist(){
 async function saveKey(val,statusEl){
   const k=val.trim();
   if(!k){statusEl.className='note bad';statusEl.textContent='Paste a valid API key.';return false}
-  statusEl.className='note';statusEl.textContent='Checking key…';
+  statusEl.className='note';statusEl.textContent='Validating key…';const kb=$('#keyBadge');if(kb){kb.className='badge spin';kb.textContent='Checking'}
   try{
     const mods=await fetchModels(k);
     ls.set(LS.key,k);ls.set(LS.avail,mods);
@@ -370,8 +415,11 @@ function renderSettings(){
   $('#setAv').innerHTML=avatarHTML(C);$('#setAv').style.background=C.color;
   $('#setCoachName').textContent=C.name;
   $('#keyField').value=getKey();
-  $('#keyStatus').className='note '+(getKey()?'ok':'');
-  $('#keyStatus').textContent=getKey()?'Key saved on this device.':'No key saved yet.';
+  const hasK=!!getKey();
+  $('#keyStatus').className='note '+(hasK?'ok':'');
+  $('#keyStatus').textContent=hasK?'Key stored locally on this device.':'No API key saved yet.';
+  const kb=$('#keyBadge');if(kb){kb.className='badge'+(hasK?' ok':'');kb.textContent=hasK?(availableModels()?'Verified':'Saved'):'Not set'}
+  $('#keyEye').innerHTML=svgIcon($('#keyField').type==='password'?'eye':'eyeOff');
   const sel=$('#modelSel');const avail=availableModels()||CHAT_MODELS;
   const opts=['auto',...CHAT_MODELS.filter(m=>avail.includes(m))];
   avail.forEach(m=>{if(/flash/.test(m)&&!/(image|tts|live|audio|transcribe|robotics|computer)/.test(m)&&!opts.includes(m))opts.push(m)});
@@ -389,14 +437,14 @@ function renderSettings(){
     d.querySelector('.x').onclick=()=>{haptic(6);memory=memory.filter(x=>x.id!==m.id);ls.set(LS.mem,memory);renderSettings();toast('Note removed')};
     ml.appendChild(d);
   });
-  $('#verNote').textContent=`Coach v${VERSION} · Stored locally on this phone`;
+  $('#verNote').textContent='Coach · Local-only device storage';
 }
-$('#keyEye').onclick=()=>{const f=$('#keyField');f.type=f.type==='password'?'text':'password'};
+$('#keyEye').onclick=()=>{const f=$('#keyField');f.type=f.type==='password'?'text':'password';$('#keyEye').innerHTML=svgIcon(f.type==='password'?'eye':'eyeOff')};
 $('#keySave').onclick=async()=>{const b=$('#keySave');b.disabled=true;await saveKey($('#keyField').value,$('#keyStatus'));renderSettings();b.disabled=false};
 $('#keyDel').onclick=()=>{ls.del(LS.key);$('#keyField').value='';renderSettings();toast('Key removed')};
 $('#modelSel').onchange=e=>{ls.set(LS.model,e.target.value);toast('Model updated')};
-$('#memClear').onclick=()=>{if(!confirm('Delete all coach notes?'))return;memory=[];profileSummary='';ls.set(LS.mem,memory);ls.del(LS.profile);ls.del(MEMQ);renderSettings();toast('Notes cleared')};
-$('#wipeBtn').onclick=()=>{if(!confirm('Delete all chats and notes? Your API key stays.'))return;chats=[];memory=[];profileSummary='';ls.set(LS.mem,memory);ls.del(LS.profile);ls.del(MEMQ);newChat(defaultCoach().id);render();renderSettings();toast('All chats & notes deleted')};
+$('#memClear').onclick=async()=>{if(!await askConfirm('Clear Coach Notes','This permanently deletes all saved notes across coaches.','Clear Notes'))return;memory=[];profileSummary='';ls.set(LS.mem,memory);ls.del(LS.profile);ls.del(MEMQ);renderSettings();toast('Notes cleared')};
+$('#wipeBtn').onclick=async()=>{if(!await askConfirm('Erase Storage','Delete all conversations and coach notes on this device? Your API key stays saved.','Erase Everything'))return;chats=[];memory=[];profileSummary='';ls.set(LS.mem,memory);ls.del(LS.profile);ls.del(MEMQ);newChat(defaultCoach().id);render();renderSettings();toast('Chats and notes erased')};
 $('#exportBtn').onclick=()=>{
   const blob=new Blob([JSON.stringify({version:VERSION,exportedAt:new Date().toISOString(),coach:defaultCoach().id,chats,memory,profileSummary},null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`coach-backup-${new Date().toISOString().slice(0,10)}.json`;
@@ -407,7 +455,7 @@ $('#importFile').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{
     const j=JSON.parse(await f.text());if(!Array.isArray(j.chats)||!Array.isArray(j.memory))throw new Error('format');
-    if(!confirm(`Import ${j.chats.length} chats and ${j.memory.length} notes?`))return;
+    if(!await askConfirm('Import Backup',`Add ${j.chats.length} conversations and ${j.memory.length} notes from this backup?`,'Import',false))return;
     const ids=new Set(chats.map(c=>c.id));j.chats.forEach(c=>{if(!ids.has(c.id))chats.push(c)});
     const mids=new Set(memory.map(m=>m.id));j.memory.forEach(m=>{if(!mids.has(m.id))memory.push(m)});
     if(typeof j.profileSummary==='string'&&j.profileSummary.trim()){profileSummary=j.profileSummary.trim();ls.set(LS.profile,profileSummary)}ls.set(LS.mem,memory);saveChats();render();renderSettings();toast('Backup imported');
@@ -480,6 +528,8 @@ window.addEventListener('resize',syncVH);syncVH();
 // ---------- Init ----------
 if(!curChat()){const empty=chats.find(c=>!c.messages.length);if(empty)curId=empty.id;else newChat(defaultCoach().id)}
 render();
+syncOnline();
+setTimeout(()=>{const sp=$('#launchSplash');if(sp)sp.classList.add('out')},260);
 if(!getKey())showOnboard();
 else{
   fetchModels(getKey()).then(m=>ls.set(LS.avail,m)).catch(()=>{});

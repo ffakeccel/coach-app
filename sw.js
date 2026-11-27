@@ -1,4 +1,4 @@
-const CACHE='coach-v6-shell-2';
+const CACHE='coach-v6-shell-3';
 const ASSETS=['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './avatars/coach.webp', './avatars/trentwins.webp', './avatars/diago.webp', './avatars/philbro.webp', './avatars/haytren.webp', './avatars/lucas.webp', './avatars/smaev.webp', './avatars/mpmd.webp', './avatars/steve.webp', './avatars/mike.webp', './avatars/sam.webp','./avatars/bpedpremed.webp'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));
