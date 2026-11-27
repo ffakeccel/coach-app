@@ -1,53 +1,69 @@
-# Coach
+<div align="center">
+  <img src="docs/icon-rounded.png" width="84" height="84" alt="Coach icon" />
+  <h1>Coach</h1>
+  <p>Personal training splits, bloodwork checklists, and harm-reduction coaching on your phone.</p>
 
-A personal, mobile-first Progressive Web App (PWA) for training splits, bloodwork checklists, and harm-reduction coaching—built for iOS and Android Home Screen installation.
+  <p>
+    <img src="https://img.shields.io/badge/PWA-Installable-2a2a27?style=flat-square" alt="PWA" />
+    <img src="https://img.shields.io/badge/Platform-iOS_%26_Android-2a2a27?style=flat-square" alt="iOS and Android" />
+    <img src="https://img.shields.io/github/license/ffakeccel/coach-app?style=flat-square&color=2a2a27" alt="MIT License" />
+    <img src="https://img.shields.io/github/last-commit/ffakeccel/coach-app?style=flat-square&color=2a2a27" alt="Last commit" />
+  </p>
 
-**Open App:** https://ffakeccel.github.io/coach-app/
+  <p>
+    <a href="https://ffakeccel.github.io/coach-app/">
+      <img src="https://img.shields.io/badge/Try_it-ffakeccel.github.io%2Fcoach--app-81b64c?style=for-the-badge" alt="Try Coach" />
+    </a>
+  </p>
 
----
+  <br />
 
-## Screenshots
+  <img src="docs/hero.png" width="100%" alt="Coach app screens on iPhone" />
+</div>
 
-<p align="center">
-  <img src="docs/screenshots/picker.png" width="240" alt="Coach Picker" />
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/chat.png" width="240" alt="Chat View" />
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/settings.png" width="240" alt="Settings" />
-</p>
+<br />
 
-## Highlights
+Coach is a single-user mobile PWA designed to live on your Home Screen. Pick from 12 distinct coaching personas, ask questions in English or Turkish (it replies in whichever language you write), and keep everything stored locally on your phone with zero backend servers.
 
-- **12 Selectable Coaches:** Baseline `Coach` plus 11 creator-inspired parody personas with distinct voices, rotating speech-bubble quips, and publicly sourced stats/history.
-- **Persistent Cross-Coach Memory:** Automatically extracts and pins important health, medication, bloodwork, and training facts locally across conversations.
-- **Native Mobile Feel:** iOS splash screens (`apple-touch-startup-image`), safe-area insets, frosted navigation bars, offline status banner, swipe-to-delete chat history, and zero external server dependencies.
-- **Bilingual Support:** English UI with automatic replies in Turkish (or any language you write in).
-- **Smart Free-Tier Routing:** Prioritizes high-quota Gemini Flash-Lite models with automatic cooldown tracking and silent failover.
+## Coaches
 
-## Install on Your Phone
+Tap any portrait in the picker to cycle through unrepeated one-liners before starting a thread.
 
-Coach is designed to run full-screen from your Home Screen:
+<div align="center">
+  <img src="docs/picker-demo.gif" width="240" alt="Coach picker rotating quips" />
+</div>
 
-### iPhone (Safari)
-1. Open **[ffakeccel.github.io/coach-app](https://ffakeccel.github.io/coach-app/)** in **Safari**.
-2. Tap the **Share** button in the bottom bar.
-3. Scroll down and tap **Add to Home Screen**, then tap **Add**.
+<br />
 
-### Android (Chrome)
-1. Open **[ffakeccel.github.io/coach-app](https://ffakeccel.github.io/coach-app/)** in **Chrome**.
-2. Tap the **⋮** menu (or the install prompt) and select **Install app** / **Add to Home screen**.
+| | | | |
+| :---: | :---: | :---: | :---: |
+| <img src="avatars/coach.webp" width="68" alt="Coach" /><br />**Coach**<br /><sub>Original · Balanced & direct</sub> | <img src="avatars/trentwins.webp" width="68" alt="Tren Twins" /><br />**Tren Twins**<br /><sub>Chris & Mike · Bulking & chaos</sub> | <img src="avatars/diago.webp" width="68" alt="Diagofit" /><br />**Diagofit**<br /><sub>Alex Diago · Labs & discipline</sub> | <img src="avatars/philbro.webp" width="68" alt="Phil Bro 20" /><br />**Phil Bro 20**<br /><sub>@philbro20 · PubMed & frame</sub> |
+| <img src="avatars/haytren.webp" width="68" alt="Haytren" /><br />**Haytren**<br /><sub>@haytren5.0 · Gear, cars & haircare</sub> | <img src="avatars/lucas.webp" width="68" alt="Lucas" /><br />**Lucas**<br /><sub>@lucasegolifts · Deadpan satire</sub> | <img src="avatars/smaev.webp" width="68" alt="Andrey Smaev" /><br />**Andrey Smaev**<br /><sub>@smaev_official · Raw strength</sub> | <img src="avatars/mpmd.webp" width="68" alt="Derek" /><br />**Derek**<br /><sub>MPMD · Biomarkers & detail</sub> |
+| <img src="avatars/steve.webp" width="68" alt="Vigorous Steve" /><br />**Vigorous Steve**<br /><sub>VigorousSteve · Longevity & cardio</sub> | <img src="avatars/mike.webp" width="68" alt="Dr. Mike" /><br />**Dr. Mike**<br /><sub>RP Strength · Hypertrophy & SFR</sub> | <img src="avatars/sam.webp" width="68" alt="Sam Sulek" /><br />**Sam Sulek**<br /><sub>YouTube · Simple splits & carbs</sub> | <img src="avatars/bpedpremed.webp" width="68" alt="bpedpremed" /><br />**bpedpremed**<br /><sub>@bpedpremed2 · Receptor lore</sub> |
 
-## Privacy & API Key
+## Install on Phone
 
-- Coach runs 100% client-side in your browser using **your own free Google Gemini API key** from [Google AI Studio](https://aistudio.google.com/apikey).
-- Your API key, chat history, and remembered coach notes stay **exclusively in `localStorage` on your device** and are never sent anywhere other than Google's Gemini API.
-- Use **Settings → Export / Import** to back up or move conversations and notes (your API key is never included in exported files).
+Open **[ffakeccel.github.io/coach-app](https://ffakeccel.github.io/coach-app/)** on your phone (desktop browsers display a QR code handoff):
 
-## Source
+| iPhone (Safari) | Android (Chrome) |
+| :--- | :--- |
+| 1. Open the link in **Safari**.<br>2. Tap **Share** in the bottom toolbar.<br>3. Choose **Add to Home Screen** and tap **Add**. | 1. Open the link in **Chrome**.<br>2. Tap the **⋮** menu (or install banner).<br>3. Tap **Install app** / **Add to Home screen**. |
 
-The build script (`source/build.py`) and modular source files live in [`source/`](source/).
+## Bring Your Own Key
+
+Coach has no backend. Paste a free Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey) on first launch and the browser calls Google's API directly. Your key, chats, and memory notes stay in `localStorage` on your device only. JSON backups from **Settings → Export** omit the API key.
+
+## How Memory Works
+
+A lightweight background pass extracts relevant stats, goals, medications, and lab notes into `localStorage` (up to 500 entries). Critical health and protocol facts are pinned so they carry over when you switch coaches, alongside rolling per-thread summaries.
+
+## Tech Notes
+
+- **Zero runtime dependencies:** Plain HTML, CSS, and vanilla JS compiled into `index.html` by `source/build.py`.
+- **Native mobile shell:** Safe-area insets, frosted tab bar, offline status banner, swipe-to-delete threads, `manifest.webmanifest` maskable icons, and 7 iOS `apple-touch-startup-image` splash assets.
+- **Free-tier resiliency:** Prioritizes Gemini Flash-Lite models (`gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-2.5-flash-lite`) with automatic per-model cooldowns on `429`/`503` responses.
+- **Local build:** Run `python3 source/build.py` (with source paths in `source/`) if you fork or modify the files under `source/src/`.
 
 ## Disclaimer
 
-- **Not Medical Advice:** Coach is an AI, not a physician. All responses are AI-generated harm-reduction information. Always monitor bloodwork and consult a qualified doctor.
-- **Parody Personas:** All creator personas other than the baseline **Coach** are unofficial fan-made parodies, not affiliated with or endorsed by the real creators.
+All responses are AI-generated harm-reduction information, not medical advice. Monitor bloodwork and work with a physician. Every creator persona aside from **Coach** is an unofficial parody with no affiliation to the real creators.
